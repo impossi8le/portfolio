@@ -1,0 +1,61 @@
+---
+/**
+ * Раздел «Результат»: строка цифр. Каждая помечена `data-metric` — тот же
+ * приём, что и `data-hard-part` в соседнем компоненте: атрибут на элементе
+ * данных, чтобы тест мог утверждать о содержимом, не цепляясь за вёрстку.
+ *
+ * Значение и подпись приходят из данных кейса: цифра без своей подписи здесь
+ * ничего не значит, а подпись — часть той же записи.
+ */
+import type { CaseBody } from '../../content/config'
+
+interface Props {
+  /** Метрики результата для текущей локали. */
+  metrics: CaseBody['metrics']
+}
+
+const { metrics } = Astro.props
+---
+
+<div class="metrics">
+	{
+		metrics.map((metric) => (
+			<div data-metric>
+				<b>{metric.value}</b>
+				<span>{metric.label}</span>
+			</div>
+		))
+	}
+</div>
+
+<style>
+	.metrics {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 24px;
+		padding: 34px 0;
+	}
+
+	b {
+		display: block;
+		font-size: var(--fs-case-metric);
+		font-weight: 600;
+		letter-spacing: -0.035em;
+		line-height: 1;
+		font-family: var(--font-mono);
+	}
+
+	span {
+		display: block;
+		margin-top: 10px;
+		font-size: var(--fs-case-metric-label);
+		color: var(--muted);
+		line-height: 1.4;
+	}
+
+	@media (max-width: 880px) {
+		.metrics {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+</style>

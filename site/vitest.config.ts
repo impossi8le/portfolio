@@ -1,7 +1,15 @@
-import { configDefaults, defineConfig } from 'vitest/config'
+import { configDefaults } from 'vitest/config'
+import { getViteConfig } from 'astro/config'
 
 /**
- * Vitest запускает юнит-тесты, исключая e2e.
+ * Vitest прогоняет юнит-тесты через конфиг Vite от Astro (`getViteConfig`).
+ *
+ * Причина — виртуальный модуль `astro:content`: тест целостности кейсов читает
+ * коллекции (`getCollection('projects')`), а вне Astro-контекста этот импорт не
+ * резолвится вовсе. `getViteConfig` подключает плагины Astro, включая плагин
+ * Content Layer, поэтому `astro:content` доступен и в юнит-тестах. Данные для
+ * коллекций Astro берёт из сгенерированного стора (`.astro/`); стор создаётся
+ * командой `astro sync` и уже присутствует после первой сборки/проверки типов.
  *
  * E2E-спецификации в `tests/e2e` принадлежат Playwright: у них другой раннер,
  * другие глобалы (`test`/`expect` из `@playwright/test`) и живой браузер, поэтому
@@ -16,7 +24,7 @@ import { configDefaults, defineConfig } from 'vitest/config'
  * `configDefaults.exclude` обязателен: собственный `exclude` заменяет дефолтный
  * целиком, и без него vitest идёт в `node_modules` и запускает чужие тесты.
  */
-export default defineConfig({
+export default getViteConfig({
 	test: {
 		exclude: [...configDefaults.exclude, 'tests/e2e/**'],
 	},

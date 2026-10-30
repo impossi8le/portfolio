@@ -1,0 +1,117 @@
+---
+/**
+ * Полоса метаданных кейса: роль, стек, репозиторий и статус — четыре колонки
+ * под шапкой, как в макете `mockups/case-ru.html`.
+ *
+ * Репозиторий берётся у проекта, а не у кейса: ссылка на код живёт в записи
+ * проекта (`repoUrl`), и у приватного проекта её нет вовсе. В этом случае
+ * колонка не исчезает — она показывает ту же пометку «код закрыт», что и
+ * карточка в сетке (`projects.lock`), иначе четыре колонки схлопнулись бы до
+ * трёх и полоса поехала бы.
+ */
+import type { Lang } from '../../i18n/routes'
+import { t } from '../../i18n/ui'
+
+interface Props {
+  /** Локаль страницы. */
+  lang: Lang
+  /** Роль автора в проекте — из тела кейса. */
+  role: string
+  /** Стек одной строкой — из тела кейса. */
+  stack: string
+  /** Статус проекта — из тела кейса. */
+  status: string
+  /** Ссылка на код; у приватного проекта отсутствует. */
+  repoUrl?: string
+}
+
+const { lang, role, stack, status, repoUrl } = Astro.props
+---
+
+<dl class="meta">
+	<div>
+		<dt>{t(lang, 'case.meta.role')}</dt>
+		<dd>{role}</dd>
+	</div>
+	<div>
+		<dt>{t(lang, 'case.meta.stack')}</dt>
+		<dd>{stack}</dd>
+	</div>
+	<div>
+		<dt>{t(lang, 'case.meta.repo')}</dt>
+		<dd>
+			{
+				repoUrl === undefined ? (
+					<span class="lock">{t(lang, 'projects.lock')}</span>
+				) : (
+					<a class="repo" href={repoUrl} rel="noopener noreferrer">
+						{t(lang, 'case.repo.open')} <span aria-hidden="true">↗</span>
+					</a>
+				)
+			}
+		</dd>
+	</div>
+	<div>
+		<dt>{t(lang, 'case.meta.status')}</dt>
+		<dd class="mono">{status}</dd>
+	</div>
+</dl>
+
+<style>
+	/* Четыре колонки разделены волосяными линейками: заливка контейнера линией,
+	   ячейки — фоном страницы, как в макете. */
+	.meta {
+		margin-top: 42px;
+		border-top: 1px solid var(--line);
+		border-bottom: 1px solid var(--line);
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 1px;
+		background: var(--line);
+	}
+
+	.meta > div {
+		background: var(--bg);
+		padding: 18px 20px 18px 0;
+	}
+
+	.meta > div:last-child {
+		padding-right: 0;
+	}
+
+	dt {
+		font-size: var(--fs-case-meta-term);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--muted);
+		font-weight: 600;
+		margin-bottom: 7px;
+	}
+
+	dd {
+		font-size: var(--fs-case-meta-value);
+		line-height: 1.45;
+	}
+
+	.mono {
+		font-family: var(--font-mono);
+	}
+
+	.repo {
+		border-bottom: 1px solid var(--line);
+	}
+
+	.lock {
+		color: var(--muted);
+	}
+
+	@media (max-width: 880px) {
+		.meta {
+			grid-template-columns: 1fr 1fr;
+		}
+
+		.meta > div {
+			padding: 16px 16px 16px 0;
+		}
+	}
+</style>

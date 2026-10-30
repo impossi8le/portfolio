@@ -1,0 +1,370 @@
+---
+/**
+ * Разметка страницы кейса. Обе локали рендерят её: разница между маршрутами
+ * `/case/<slug>` и `/en/case/<slug>` сводится к локали и префиксу пути, а не к
+ * копии всей страницы. Это тот же приём, что у главной: тонкий файл страницы и
+ * общий компонент.
+ *
+ * Секции идут в порядке утверждённого макета `mockups/case-ru.html`: проблема →
+ * ограничения → решения → что под капотом → что было трудно → результат →
+ * врезка-вывод → переход к следующему кейсу.
+ *
+ * Тексты разделов берутся из тела кейса (`getCaseForProject` — единственный
+ * источник «какое тело у этого проекта в этой локали»), подписи и надзаголовки
+ * разделов — из словаря. Строк в разметке нет.
+ *
+ * Отступление от макета, названное честно: в записях кейсов НЕТ поля со схемой
+ * архитектуры, поэтому раздел «Что под капотом» рисует не многослойную схему, а
+ * плоский набор узлов из строки `stack` — единственных данных о том, что под
+ * капотом. См. отчёт задачи 8.
+ */
+import type { CollectionEntry } from 'astro:content'
+import { getCollection } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import CaseMeta from './CaseMeta.astro'
+import CaseDecisions from './CaseDecisions.astro'
+import CaseHardParts from './CaseHardParts.astro'
+import CaseMetrics from './CaseMetrics.astro'
+import type { Lang } from '../../i18n/routes'
+import { localizePath } from '../../i18n/routes'
+import { t } from '../../i18n/ui'
+import { SITE_NAME, SITE_LANG_DEFAULT, CONTACT_TELEGRAM_URL } from '../../config/site'
+import { getCaseForProject, getCasesSorted, getNextCase } from '../../lib/cases'
+import type { ProjectKind } from '../../content/config'
+
+interface Props {
+  /** Локаль страницы. */
+  lang: Lang
+  /** Запись кейса. */
+  entry: CollectionEntry<'cases'>
+  /** Проект кейса: имя, тип и ссылка на код живут в записи проекта. */
+  project: CollectionEntry<'projects'>
+}
+
+const { lang, entry, project } = Astro.props
+
+// Тело кейса для локали — через единственный источник. `null` здесь означает
+// расхождение данных (кейс есть, тела нет), и это ошибка сборки, а не повод
+// показать русский текст на английской странице.
+const body = await getCaseForProject(entry.data.projectSlug, lang)
+if (body === null) {
+  throw new Error(`case: у кейса "${entry.data.slug}" нет тела для локали "${lang}"`)
+}
+
+const projectName = project.data[lang].name
+const number = String(entry.data.order).padStart(2, '0')
+
+/*
+ * Вводная строка под заголовком. У кейса есть поле `outcome` — но оно одно на
+ * запись и написано по-русски; показать его на `/en/` значит вывести русский
+ * текст на английской странице. Поэтому на русской странице берётся `outcome`
+ * (это ровно проза макета), а на английской — локализованная строка проекта,
+ * единственный короткий английский текст о том же. Расхождение источников —
+ * следствие схемы, где `outcome` не размножен по локалям; см. отчёт.
+ */
+const lede = lang === SITE_LANG_DEFAULT ? entry.data.outcome : project.data.en.problem
+
+// Подпись типа проекта переиспользует ключи фильтра сетки: те же ярлыки типов,
+// второго набора не заводим.
+const KIND_KEY: Record<ProjectKind, string> = {
+  AI: 'projects.filter.ai',
+  Backend: 'projects.filter.backend',
+  Frontend: 'projects.filter.frontend',
+  Mobile: 'projects.filter.mobile',
+  Infra: 'projects.filter.infra',
+  Docs: 'projects.filter.docs',
+}
+
+// Узлы «что под капотом» — из строки стека, разбитой по разделителю «·».
+const stackNodes = body.stack
+  .split('·')
+  .map((node) => node.trim())
+  .filter((node) => node.length > 0)
+
+// Переход к следующему кейсу: порядок — из общего отсортированного списка, имя
+// следующего проекта — из коллекции проектов (кейс имени не хранит).
+const cases = await getCasesSorted()
+const next = getNextCase(cases, entry.data.order)
+const projects = await getCollection('projects')
+const nextName =
+  next === null
+    ? null
+    : (projects.find((p) => p.data.caseSlug === next.data.slug)?.data[lang].name ?? null)
+---
+
+<Base lang={lang} title={`${projectName} · ${SITE_NAME}`} path={`case/${entry.data.slug}`}>
+	<div class="wrap case">
+		<a class="back" href={localizePath('', lang)}>{t(lang, 'case.back')}</a>
+
+		<div class="head">
+			<p class="eyebrow mono">
+				{t(lang, 'case.num')} {number} · {t(lang, KIND_KEY[project.data.kind])}
+			</p>
+			<h1>{projectName}</h1>
+			<p class="result">{lede}</p>
+		</div>
+
+		<CaseMeta
+			lang={lang}
+			role={body.role}
+			stack={body.stack}
+			status={body.status}
+			repoUrl={project.data.repoUrl}
+		/>
+
+		<section>
+			<div class="col">
+				<p class="sec-num">{t(lang, 'case.sec.problem.label')}</p>
+				<h2>{t(lang, 'case.sec.problem.title')}</h2>
+				{body.problem.map((paragraph) => <p>{paragraph}</p>)}
+			</div>
+		</section>
+
+		<section>
+			<div class="col">
+				<p class="sec-num">{t(lang, 'case.sec.constraints.label')}</p>
+				<h2>{t(lang, 'case.sec.constraints.title')}</h2>
+				<ul class="plain">
+					{body.constraints.map((constraint) => <li>{constraint}</li>)}
+				</ul>
+			</div>
+		</section>
+
+		<section>
+			<div class="col">
+				<p class="sec-num">{t(lang, 'case.sec.decisions.label')}</p>
+				<h2>{t(lang, 'case.sec.decisions.title')}</h2>
+				<CaseDecisions decisions={body.decisions} />
+			</div>
+		</section>
+
+		<section>
+			<div class="col">
+				<p class="sec-num">{t(lang, 'case.sec.under.label')}</p>
+				<h2>{t(lang, 'case.sec.under.title')}</h2>
+			</div>
+			<div class="arch">
+				{stackNodes.map((node) => <div class="box">{node}</div>)}
+			</div>
+		</section>
+
+		<section>
+			<div class="col">
+				<p class="sec-num">{t(lang, 'case.sec.hard.label')}</p>
+				<h2>{t(lang, 'case.sec.hard.title')}</h2>
+			</div>
+			<CaseHardParts hardParts={body.hardParts} />
+		</section>
+
+		<section>
+			<div class="col">
+				<p class="sec-num">{t(lang, 'case.sec.result.label')}</p>
+				<h2>{t(lang, 'case.sec.result.title')}</h2>
+			</div>
+			<CaseMetrics metrics={body.metrics} />
+			<div class="col">
+				<div class="pull">
+					<p>{body.conclusion}</p>
+				</div>
+			</div>
+		</section>
+
+		<div class="next">
+			{
+				next !== null && nextName !== null && (
+					<div>
+						<p class="lbl">{t(lang, 'case.next')}</p>
+						<a class="big" href={localizePath(`case/${next.data.slug}`, lang)}>
+							{nextName} <span aria-hidden="true">→</span>
+						</a>
+					</div>
+				)
+			}
+			<div>
+				<p class="lbl">{t(lang, 'case.discuss')}</p>
+				<a class="big" href={CONTACT_TELEGRAM_URL}>
+					{t(lang, 'contact.telegram')} <span aria-hidden="true">→</span>
+				</a>
+			</div>
+		</div>
+	</div>
+</Base>
+
+<style>
+	.case {
+		padding-bottom: 8px;
+	}
+
+	.back {
+		display: inline-block;
+		margin-top: 28px;
+		color: var(--muted);
+		font-size: var(--fs-link);
+	}
+
+	.back:hover {
+		color: var(--ink);
+	}
+
+	.head {
+		padding: 36px 0 40px;
+	}
+
+	.eyebrow {
+		font-size: var(--fs-eyebrow);
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--accent);
+		font-weight: 600;
+		margin-bottom: 20px;
+	}
+
+	h1 {
+		font-size: var(--fs-case-title);
+		line-height: 1.12;
+		letter-spacing: -0.032em;
+		font-weight: 600;
+	}
+
+	.result {
+		margin-top: 22px;
+		font-size: var(--fs-case-lede);
+		color: var(--muted);
+		line-height: 1.5;
+		max-width: 64ch;
+	}
+
+	section {
+		padding: 52px 0;
+		border-bottom: 1px solid var(--line);
+	}
+
+	section:last-of-type {
+		border-bottom: none;
+	}
+
+	.col {
+		max-width: var(--measure);
+	}
+
+	.sec-num {
+		font-family: var(--font-mono);
+		font-size: var(--fs-eyebrow);
+		color: var(--muted);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		font-weight: 600;
+		margin-bottom: 16px;
+	}
+
+	h2 {
+		font-size: var(--fs-case-h2);
+		letter-spacing: -0.025em;
+		font-weight: 600;
+		line-height: 1.2;
+		margin-bottom: 22px;
+	}
+
+	.col p {
+		margin-bottom: 18px;
+	}
+
+	.col p:last-child {
+		margin-bottom: 0;
+	}
+
+	/* Список ограничений: тире вместо маркера, как в макете. */
+	.plain {
+		list-style: none;
+		margin: 0;
+	}
+
+	.plain li {
+		padding-left: 22px;
+		position: relative;
+		margin-bottom: 13px;
+	}
+
+	.plain li::before {
+		content: '—';
+		position: absolute;
+		left: 0;
+		color: var(--muted);
+	}
+
+	/* Узлы «что под капотом»: плоская схема из строки стека (см. комментарий
+	   во фронтматтере). Две колонки на широком экране, одна на узком. */
+	.arch {
+		margin-top: 26px;
+		border: 1px solid var(--line);
+		background: var(--surface);
+		border-radius: 11px;
+		padding: 28px;
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 10px;
+		overflow-x: auto;
+	}
+
+	.box {
+		border: 1px solid var(--line);
+		background: var(--bg);
+		border-radius: 8px;
+		padding: 11px 16px;
+		font-size: var(--fs-case-box);
+		text-align: center;
+	}
+
+	/* Врезка-вывод: акцентная линейка слева, как в макете. */
+	.pull {
+		margin: 30px 0 0;
+		padding: 22px 26px;
+		border-left: 3px solid var(--accent);
+		background: var(--surface);
+		border-radius: 0 8px 8px 0;
+		font-size: var(--fs-case-pull);
+		line-height: 1.55;
+	}
+
+	.pull p {
+		margin: 0;
+	}
+
+	/* Переход к следующему кейсу и к контакту. */
+	.next {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 34px 0 60px;
+		gap: 20px;
+		flex-wrap: wrap;
+	}
+
+	.lbl {
+		font-size: var(--fs-case-next-label);
+		text-transform: uppercase;
+		letter-spacing: 0.09em;
+		color: var(--muted);
+		font-weight: 600;
+	}
+
+	.big {
+		font-size: var(--fs-case-next);
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+
+	@media (max-width: 880px) {
+		.head {
+			padding: 24px 0 28px;
+		}
+
+		section {
+			padding: 40px 0;
+		}
+
+		.arch {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

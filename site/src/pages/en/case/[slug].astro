@@ -1,0 +1,38 @@
+---
+/**
+ * Английская страница кейса: `/en/case/<slug>`. Единственное отличие от
+ * русской — локаль, выведенная из `site.ts` (`otherLang`, без второго литерала),
+ * поэтому обе страницы рендерит один `CaseView`.
+ *
+ * См. комментарии в `pages/case/[slug].astro`: сборка падает, если у кейса нет
+ * проекта, а несуществующий slug отдаёт 404 у хоста.
+ */
+import type { CollectionEntry } from 'astro:content'
+import { getCollection } from 'astro:content'
+import CaseView from '../../../components/case/CaseView.astro'
+import { SITE_LANG_DEFAULT } from '../../../config/site'
+import { otherLang } from '../../../i18n/routes'
+import { getCasesSorted } from '../../../lib/cases'
+
+export async function getStaticPaths() {
+  const cases = await getCasesSorted()
+  const projects = await getCollection('projects')
+  return cases.map((entry) => {
+    const project = projects.find((p) => p.data.caseSlug === entry.data.slug)
+    if (project === undefined) {
+      throw new Error(`case: у кейса "${entry.data.slug}" нет проекта в коллекции projects`)
+    }
+    return { params: { slug: entry.data.slug }, props: { entry, project } }
+  })
+}
+
+interface Props {
+  entry: CollectionEntry<'cases'>
+  project: CollectionEntry<'projects'>
+}
+
+const { entry, project } = Astro.props
+const lang = otherLang(SITE_LANG_DEFAULT)
+---
+
+<CaseView lang={lang} entry={entry} project={project} />

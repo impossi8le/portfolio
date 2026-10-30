@@ -1,0 +1,40 @@
+---
+/**
+ * Русская страница кейса: `/case/<slug>`. Тонкий маршрут — вся разметка живёт в
+ * `CaseView`, поэтому оба языка не расходятся.
+ *
+ * `getStaticPaths` строит по одной странице на каждый кейс коллекции. Кейс без
+ * проекта — расхождение данных (обратная связь «проект → кейс» проверяется, а
+ * эта — нет), поэтому сборка падает громко, а не выкидывает страницу молча.
+ *
+ * Несуществующий slug сюда не попадёт вовсе: у статической сборки есть только
+ * перечисленные пути, остальное отдаёт хост как 404.
+ */
+import type { CollectionEntry } from 'astro:content'
+import { getCollection } from 'astro:content'
+import CaseView from '../../components/case/CaseView.astro'
+import { SITE_LANG_DEFAULT } from '../../config/site'
+import { getCasesSorted } from '../../lib/cases'
+
+export async function getStaticPaths() {
+  const cases = await getCasesSorted()
+  const projects = await getCollection('projects')
+  return cases.map((entry) => {
+    const project = projects.find((p) => p.data.caseSlug === entry.data.slug)
+    if (project === undefined) {
+      throw new Error(`case: у кейса "${entry.data.slug}" нет проекта в коллекции projects`)
+    }
+    return { params: { slug: entry.data.slug }, props: { entry, project } }
+  })
+}
+
+interface Props {
+  entry: CollectionEntry<'cases'>
+  project: CollectionEntry<'projects'>
+}
+
+const { entry, project } = Astro.props
+const lang = SITE_LANG_DEFAULT
+---
+
+<CaseView lang={lang} entry={entry} project={project} />

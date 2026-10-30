@@ -1,0 +1,72 @@
+---
+/**
+ * Раздел «Что было трудно»: реальные баги и находки. Каждая карточка помечена
+ * `data-hard-part` — по этому атрибуту e2e-тест проверяет, что блок не пуст на
+ * обеих локалях, поэтому атрибут стоит на элементе данных, а не на обёртке.
+ *
+ * Порядок и текст — данные кейса; подписи-ярлыки (`tag`) тоже из данных, а не из
+ * словаря: они специфичны для кейса («Сбор данных», «Наблюдаемость»), а не общие.
+ */
+import type { CaseBody } from '../../content/config'
+
+interface Props {
+  /** Трудные моменты кейса для текущей локали. */
+  hardParts: CaseBody['hardParts']
+}
+
+const { hardParts } = Astro.props
+---
+
+<div class="hard">
+	{
+		hardParts.map((part) => (
+			<div class="hard-item" data-hard-part>
+				<span class="tagline">{part.tag}</span>
+				<h4>{part.title}</h4>
+				<p>{part.body}</p>
+			</div>
+		))
+	}
+</div>
+
+<style>
+	.hard {
+		border: 1px solid var(--line);
+		background: var(--surface);
+		border-radius: 11px;
+		overflow: hidden;
+	}
+
+	.hard-item {
+		padding: 20px 24px;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.hard-item:last-child {
+		border-bottom: none;
+	}
+
+	.tagline {
+		font-family: var(--font-mono);
+		font-size: var(--fs-case-tagline);
+		text-transform: uppercase;
+		letter-spacing: 0.07em;
+		color: var(--accent);
+		font-weight: 600;
+		display: block;
+		margin-bottom: 8px;
+	}
+
+	h4 {
+		font-size: var(--fs-case-hard-title);
+		font-weight: 600;
+		margin-bottom: 7px;
+		letter-spacing: -0.012em;
+	}
+
+	p {
+		font-size: var(--fs-case-hard-body);
+		color: var(--muted);
+		margin: 0;
+	}
+</style>

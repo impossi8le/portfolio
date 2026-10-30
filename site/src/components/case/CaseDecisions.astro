@@ -1,0 +1,52 @@
+---
+/**
+ * Раздел «Решения»: список развилок. У каждой — заголовок, суть и врезка
+ * «почему так» отдельной строкой слева, как в макете `mockups/case-ru.html`.
+ *
+ * Строк интерфейса здесь нет: заголовки и текст — данные кейса, а «почему»
+ * подаётся версткой, а не подписью, поэтому в словарь не ходит.
+ */
+import type { CaseBody } from '../../content/config'
+
+interface Props {
+  /** Развилки кейса для текущей локали. */
+  decisions: CaseBody['decisions']
+}
+
+const { decisions } = Astro.props
+---
+
+{
+	decisions.map((decision) => (
+		<div class="dec">
+			<h3>{decision.title}</h3>
+			<p>{decision.body}</p>
+			<p class="why">{decision.why}</p>
+		</div>
+	))
+}
+
+<style>
+	.dec {
+		margin-bottom: 34px;
+	}
+
+	.dec:last-child {
+		margin-bottom: 0;
+	}
+
+	h3 {
+		font-size: var(--fs-case-h3);
+		letter-spacing: -0.015em;
+		font-weight: 600;
+		margin-bottom: 9px;
+	}
+
+	.why {
+		margin-top: 8px;
+		font-size: var(--fs-case-why);
+		color: var(--muted);
+		padding-left: 16px;
+		border-left: 2px solid var(--line);
+	}
+</style>

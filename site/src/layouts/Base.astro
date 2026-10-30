@@ -32,11 +32,18 @@ interface Props {
   lang: Lang
   /** Заголовок вкладки. */
   title: string
+  /**
+   * Путь страницы без префикса локали (`case/ai-card-generator`). Задаёт
+   * canonical и взаимные hreflang: у главной он пуст и совпадает с корнем, у
+   * внутренних страниц без него canonical указывал бы на главную, а hreflang-
+   * пары — на чужие адреса.
+   */
+  path?: string
 }
 
-const { lang, title } = Astro.props
-const canonical = absoluteUrl('', lang)
-const alts = alternateUrls('')
+const { lang, title, path = '' } = Astro.props
+const canonical = absoluteUrl(path, lang)
+const alts = alternateUrls(path)
 const hreflangLangs = [SITE_LANG_DEFAULT, otherLang(SITE_LANG_DEFAULT)] as const
 const emailHref = `mailto:${CONTACT_EMAIL}`
 

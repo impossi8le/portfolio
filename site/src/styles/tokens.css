@@ -54,6 +54,27 @@
   --fs-stack-item: 14.5px;
   /* подвал — мелкая подпись, одинаковая на всех страницах. */
   --fs-footer: 13.5px;
+  /* страница кейса: шапка, метаданные, секции, схема, метрики и подвал-переход.
+     Имена переменных называют роль элемента; значения сняты с макета
+     `mockups/case-ru.html`. Номер секции и надзаголовок берут --fs-eyebrow —
+     это тот же мелкий моноширинный надзаголовок, что и в остальных секциях. */
+  --fs-case-title: clamp(29px, 4.4vw, 44px);
+  --fs-case-lede: 20px;
+  --fs-case-h2: clamp(22px, 2.9vw, 29px);
+  --fs-case-h3: 17.5px;
+  --fs-case-why: 15.5px;
+  --fs-case-hard-title: 15.5px;
+  --fs-case-hard-body: 15px;
+  --fs-case-tagline: 11.5px;
+  --fs-case-meta-term: 11.5px;
+  --fs-case-meta-value: 14.5px;
+  --fs-case-box: 13.5px;
+  --fs-case-box-sub: 11px;
+  --fs-case-metric: 38px;
+  --fs-case-metric-label: 13px;
+  --fs-case-pull: 18px;
+  --fs-case-next: 22px;
+  --fs-case-next-label: 12px;
 
   /* геометрия */
   --maxw: 1080px;
