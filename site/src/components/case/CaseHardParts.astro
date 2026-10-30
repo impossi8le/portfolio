@@ -22,7 +22,7 @@ const { hardParts } = Astro.props
 		hardParts.map((part) => (
 			<div class="hard-item" data-hard-part>
 				<span class="tagline">{part.tag}</span>
-				<h4>{part.title}</h4>
+				<h3>{part.title}</h3>
 				<p>{part.body}</p>
 			</div>
 		))
@@ -57,7 +57,7 @@ const { hardParts } = Astro.props
 		margin-bottom: 8px;
 	}
 
-	h4 {
+	h3 {
 		font-size: var(--fs-case-hard-title);
 		font-weight: 600;
 		margin-bottom: 7px;

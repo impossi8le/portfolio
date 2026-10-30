@@ -38,7 +38,7 @@ const groups = getStack(lang)
 			{
 				groups.map((group) => (
 					<div class="stack-row">
-						<h4>{group.group}</h4>
+						<h3>{group.group}</h3>
 						<p>{group.items.join(' · ')}</p>
 					</div>
 				))
@@ -97,7 +97,7 @@ const groups = getStack(lang)
 		padding: 21px 24px;
 	}
 
-	.stack-row h4 {
+	.stack-row h3 {
 		font-size: var(--fs-stack-group);
 		text-transform: uppercase;
 		letter-spacing: 0.09em;

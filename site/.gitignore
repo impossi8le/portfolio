@@ -26,3 +26,6 @@ pnpm-debug.log*
 # артефакты Playwright
 test-results/
 playwright-report/
+
+# артефакты Lighthouse
+.lighthouseci/

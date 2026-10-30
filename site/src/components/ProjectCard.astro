@@ -36,7 +36,7 @@ const lockKey = caseSlug === undefined ? 'projects.lock' : 'projects.lock.case'
 ---
 
 <article class="card" data-project-card data-kind={kind} data-slug={slug}>
-	<h4>{body.name}</h4>
+	<h3>{body.name}</h3>
 	<p>{body.problem}</p>
 	<ul class="tags">
 		{body.stack.map((tech) => <li>{tech}</li>)}
@@ -70,7 +70,7 @@ const lockKey = caseSlug === undefined ? 'projects.lock' : 'projects.lock.case'
 		border-color: var(--ink);
 	}
 
-	h4 {
+	h3 {
 		font-size: var(--fs-card-title);
 		font-weight: 600;
 		letter-spacing: -0.012em;
