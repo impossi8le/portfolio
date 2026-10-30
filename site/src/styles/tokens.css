@@ -27,6 +27,15 @@
   --fs-link: 14.5px;
   --fs-stat: 37px;
   --fs-stat-label: 13px;
+  /* секция «Как я строю»: размеры сняты с макета, имя переменной называет роль.
+     Номер секции берёт --fs-eyebrow: это тот же мелкий моноширинный надзаголовок. */
+  --fs-section-title: clamp(25px, 3.4vw, 34px);
+  --fs-section-sub: 16.5px;
+  --fs-role: 14.5px;
+  --fs-role-caption: 11.5px;
+  --fs-arrow: 17px;
+  --fs-note: 15px;
+  --fs-tag: 12.5px;
 
   /* геометрия */
   --maxw: 1080px;

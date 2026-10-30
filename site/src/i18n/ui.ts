@@ -26,6 +26,15 @@ export const UI = {
     'hero.link.github': 'GitHub',
     'hero.link.telegram': 'Telegram',
     'hero.link.email': 'Почта',
+    'pipeline.num': '01 — Как я строю',
+    'pipeline.title': 'Мой конвейер разработки — не «спросил у ChatGPT».',
+    'pipeline.sub':
+      'Роли распределены между агентами, у каждой свой артефакт и своя граница ответственности. Ниже по цепочке — всё, что построено поверх: инструменты, память, проверки.',
+    'pipeline.lead':
+      'Каждый следующий артефакт строится на результате предыдущего. Версии библиотек сверяются веб-поиском, а не берутся по памяти. QA ходит по живому приложению браузером — не «тесты зелёные», а «сценарий отработал».',
+    'pipeline.note.lead': 'Граница ответственности.',
+    'pipeline.note':
+      'Агент даёт вероятный результат. Безопасность, соответствие ТЗ и финальный состав кода проверяет человек. Это не автоматизация ради автоматизации — это способ делать больше, не теряя контроль.',
   },
   en: {
     'lang.name': 'EN',
@@ -39,6 +48,15 @@ export const UI = {
     'hero.link.github': 'GitHub',
     'hero.link.telegram': 'Telegram',
     'hero.link.email': 'Email',
+    'pipeline.num': '01 — How I build',
+    'pipeline.title': 'My development pipeline is not "I asked ChatGPT".',
+    'pipeline.sub':
+      'Roles are split across agents; each has its own artifact and its own limit of responsibility. Down the chain comes everything built on top of it: tools, memory, checks.',
+    'pipeline.lead':
+      'Each next artifact is built on the previous one’s result. Library versions are checked against a web search, not recalled from memory. QA walks the running app in a browser — not "tests are green", but "the scenario ran".',
+    'pipeline.note.lead': 'Limit of responsibility.',
+    'pipeline.note':
+      'An agent returns a probable result. Security, spec compliance and the final composition of the code are checked by a human. This is not automation for its own sake — it is a way to do more without losing control.',
   },
 } as const satisfies Record<Lang, Record<string, string>>
 

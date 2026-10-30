@@ -1,0 +1,40 @@
+{
+  "ru": {
+    "roles": [
+      { "name": "Аналитик", "caption": "требования" },
+      { "name": "Архитектор", "caption": "стек и схема" },
+      { "name": "Согласователь", "caption": "APPROVED", "highlighted": true },
+      { "name": "Разработчик", "caption": "код" },
+      { "name": "DevOps", "caption": "сборка и деплой" },
+      { "name": "QA", "caption": "проверки" }
+    ],
+    "tools": [
+      "MCP × 14",
+      "оркестратор на 6 ролей",
+      "Playwright E2E",
+      "LiteLLM",
+      "векторная память",
+      "GitHub Actions",
+      "прокси для чужих MCP"
+    ]
+  },
+  "en": {
+    "roles": [
+      { "name": "Analyst", "caption": "requirements" },
+      { "name": "Architect", "caption": "stack and design" },
+      { "name": "Approver", "caption": "APPROVED", "highlighted": true },
+      { "name": "Developer", "caption": "code" },
+      { "name": "DevOps", "caption": "build and deploy" },
+      { "name": "QA", "caption": "checks" }
+    ],
+    "tools": [
+      "MCP × 14",
+      "6-role orchestrator",
+      "Playwright E2E",
+      "LiteLLM",
+      "vector memory",
+      "GitHub Actions",
+      "proxy for third-party MCP"
+    ]
+  }
+}

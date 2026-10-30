@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro'
 import Hero from '../components/Hero.astro'
 import StatGrid from '../components/StatGrid.astro'
+import Pipeline from '../components/Pipeline.astro'
 import { SITE_NAME, SITE_LANG_DEFAULT } from '../config/site'
 
 const lang = SITE_LANG_DEFAULT
@@ -10,4 +11,5 @@ const lang = SITE_LANG_DEFAULT
 <Base lang={lang} title={SITE_NAME}>
 	<Hero lang={lang} />
 	<StatGrid lang={lang} />
+	<Pipeline lang={lang} />
 </Base>

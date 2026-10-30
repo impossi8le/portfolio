@@ -1,0 +1,192 @@
+---
+/**
+ * Секция «Как я строю»: ряд ролей конвейера, соединённых стрелками, две врезки
+ * о том, как строится каждый следующий артефакт и где проходит граница
+ * ответственности человека, и полоса инструментов. Вёрстка повторяет
+ * утверждённый макет `mockups/index-ru.html`, раздел «01 — Как я строю».
+ *
+ * Роли и инструменты — данные `content/pipeline.json` через `getPipeline`.
+ * Заголовок, подзаголовок и обе врезки — строки словаря через `t(lang, …)`:
+ * ни одной строки в разметке. Ряд прокручивается горизонтально на узких экранах
+ * за счёт `overflow-x` на рамке и `min-width: max-content` на ряду.
+ */
+import type { Lang } from '../i18n/routes'
+import { t } from '../i18n/ui'
+import { getPipeline } from '../lib/pipeline'
+
+interface Props {
+  /** Локаль страницы. */
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const { roles, tools } = getPipeline(lang)
+---
+
+<section id="how" class="section">
+	<div class="wrap">
+		<div class="sec-head">
+			<p class="sec-num">{t(lang, 'pipeline.num')}</p>
+			<h2>{t(lang, 'pipeline.title')}</h2>
+			<p class="sec-sub">{t(lang, 'pipeline.sub')}</p>
+		</div>
+
+		<div class="pipe">
+			<div class="roles">
+				{
+					roles.map((role, index) => (
+						<div class="step">
+							{index > 0 && <span class="arrow" aria-hidden="true">→</span>}
+							<div class:list={['role', role.highlighted === true && 'on']}>
+								<b data-role>{role.name}</b>
+								<span>{role.caption}</span>
+							</div>
+						</div>
+					))
+				}
+			</div>
+
+			<div class="pipe-note">
+				<p>{t(lang, 'pipeline.lead')}</p>
+				<p data-pipeline-note>
+					<b>{t(lang, 'pipeline.note.lead')}</b> {t(lang, 'pipeline.note')}
+				</p>
+			</div>
+
+			<div class="toolstrip">
+				{tools.map((tool) => <span class="tag">{tool}</span>)}
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.section {
+		padding-block: 80px;
+	}
+
+	.sec-head {
+		margin-bottom: 44px;
+	}
+
+	/* Номер секции — тот же мелкий моноширинный надзаголовок, что и в герое. */
+	.sec-num {
+		font-family: var(--font-mono);
+		font-size: var(--fs-eyebrow);
+		color: var(--muted);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		margin-bottom: 14px;
+		font-weight: 600;
+	}
+
+	h2 {
+		font-size: var(--fs-section-title);
+		letter-spacing: -0.028em;
+		font-weight: 600;
+		line-height: 1.18;
+	}
+
+	.sec-sub {
+		margin-top: 14px;
+		color: var(--muted);
+		max-width: 64ch;
+		font-size: var(--fs-section-sub);
+	}
+
+	/* Рамка ряда: на узком экране ряд прокручивается, а не ломается в столбик. */
+	.pipe {
+		border: 1px solid var(--line);
+		background: var(--surface);
+		border-radius: 11px;
+		padding: 32px 28px;
+		overflow-x: auto;
+	}
+
+	.roles {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		min-width: max-content;
+	}
+
+	/* Каждый шаг держит стрелку и коробку рядом, сохраняя общий шаг в 9px. */
+	.step {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+	}
+
+	.role {
+		border: 1px solid var(--line);
+		border-radius: 8px;
+		padding: 13px 17px;
+		text-align: center;
+		background: var(--bg);
+	}
+
+	.role b {
+		display: block;
+		font-size: var(--fs-role);
+		font-weight: 600;
+	}
+
+	.role span {
+		display: block;
+		font-size: var(--fs-role-caption);
+		color: var(--muted);
+		margin-top: 3px;
+	}
+
+	/* Акцентная рамка — у роли, которую макет выделяет (Согласователь). */
+	.role.on {
+		border-color: var(--accent);
+		border-width: 1.5px;
+	}
+
+	.arrow {
+		color: var(--line);
+		font-size: var(--fs-arrow);
+	}
+
+	.pipe-note {
+		margin-top: 22px;
+		padding-top: 20px;
+		border-top: 1px solid var(--line);
+		color: var(--muted);
+		font-size: var(--fs-note);
+		max-width: 78ch;
+	}
+
+	/* Два абзаца, как в макете; второй несёт границу ответственности. */
+	.pipe-note p + p {
+		margin-top: 14px;
+	}
+
+	.pipe-note b {
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	.toolstrip {
+		margin-top: 26px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.tag {
+		font-size: var(--fs-tag);
+		padding: 5px 11px;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		color: var(--muted);
+		background: var(--surface);
+	}
+
+	@media (max-width: 880px) {
+		.section {
+			padding-block: 58px;
+		}
+	}
+</style>
