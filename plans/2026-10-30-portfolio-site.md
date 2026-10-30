@@ -306,6 +306,7 @@ git commit -m "feat: контент-модель проектов и кейсо�
 
 **Files:**
 - Create: `site/src/content/facts.json`, `site/src/lib/facts.ts`
+- Create: `site/src/layouts/Base.astro` — общий layout: `<head>` с canonical и взаимными `hreflang`, общие стили страницы. `index.astro` и `en/index.astro` переводятся на него
 - Create: `site/src/components/Hero.astro`, `site/src/components/StatGrid.astro`
 - Test: `site/tests/unit/facts.test.ts`
 
@@ -349,15 +350,21 @@ Expected: FAIL — `Cannot find module '../../src/lib/facts'`
 Run: `cd site && npx vitest run tests/unit/facts.test.ts`
 Expected: PASS — 3 теста
 
-- [ ] **Step 5: Собрать `<Hero>` и `<StatGrid>` по макету**
+- [ ] **Step 5: Извлечь общий layout**
+
+`src/layouts/Base.astro` принимает `lang` и `title`, содержит `<head>` с canonical и взаимными `hreflang` (переносится из страниц без изменений) и общие стили страницы. `index.astro` и `en/index.astro` переводятся на него, посимвольно дублирующийся блок стилей удаляется из обеих.
+
+Причина, по которой это делается именно здесь: две заглушечные страницы уже дублируют блок стилей дословно, и без общего layout это дублирование размножится по всем последующим страницам.
+
+- [ ] **Step 6: Собрать `<Hero>` и `<StatGrid>` по макету**
 
 Заголовок — крупный, `max-width` в 19 символов, как в макете; цифры — моноширинным начертанием через `--mono-bg`. Оба компонента принимают `lang` и берут тексты из `t()`.
 
-- [ ] **Step 6: Коммит**
+- [ ] **Step 7: Коммит**
 
 ```bash
 git add site/
-git commit -m "feat: герой и блок цифр на данных"
+git commit -m "feat: общий layout, герой и блок цифр на данных"
 ```
 
 ---
