@@ -10,11 +10,6 @@
  */
 import { defineConfig, devices } from '@playwright/test'
 
-// `process` не объявлен типами: `@types/node` в проект не установлен, а этот
-// файл проверяется `astro check`. Объявление локальное и узкое — ровно то, что
-// здесь используется; тянуть целый пакет типов ради одной переменной незачем.
-declare const process: { env: Record<string, string | undefined> }
-
 const PORT = 4321
 
 export default defineConfig({
