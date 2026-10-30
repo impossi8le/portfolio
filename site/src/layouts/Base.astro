@@ -1,7 +1,7 @@
 ---
 /**
  * Общий layout страницы: `<head>` с canonical и взаимными `hreflang`, шапка,
- * общие стили документа.
+ * подвал, общие стили документа.
  *
  * Причина существования: заглушечные страницы дублировали этот блок дословно, и
  * без единого layout дублирование размножилось бы по всем последующим страницам.
@@ -10,11 +10,21 @@
  * `<title>` приходит пропом: у каждой страницы он свой. Значения `<head>`
  * перенесены из страниц без изменений — canonical и hreflang по-прежнему
  * собираются из `SITE_URL` через `routes.ts`.
+ *
+ * Подвал живёт в layout, а не на главной: он нужен каждой странице. По макету он
+ * тихо закрывает страницу после громкой тёмной плашки контактов.
  */
 import '../styles/tokens.css'
-import { SITE_NAME, SITE_LANG_DEFAULT } from '../config/site'
+import {
+  SITE_NAME,
+  SITE_LANG_DEFAULT,
+  SITE_GITHUB_URL,
+  CONTACT_TELEGRAM_URL,
+  CONTACT_EMAIL,
+} from '../config/site'
 import { absoluteUrl, alternateUrls, otherLang } from '../i18n/routes'
 import type { Lang } from '../i18n/routes'
+import { t } from '../i18n/ui'
 import LangSwitch from '../components/LangSwitch.astro'
 
 interface Props {
@@ -28,6 +38,18 @@ const { lang, title } = Astro.props
 const canonical = absoluteUrl('', lang)
 const alts = alternateUrls('')
 const hreflangLangs = [SITE_LANG_DEFAULT, otherLang(SITE_LANG_DEFAULT)] as const
+const emailHref = `mailto:${CONTACT_EMAIL}`
+
+/*
+ * Три ссылки подвала ведут туда же, куда ссылки героя, и подписаны теми же
+ * словами. Свой набор строк завёл бы второй источник для тех же ярлыков, и они
+ * разошлись бы при первой же правке, поэтому берутся ключи `hero.link.*`.
+ */
+const footLinks = [
+  { href: SITE_GITHUB_URL, key: 'hero.link.github' },
+  { href: CONTACT_TELEGRAM_URL, key: 'hero.link.telegram' },
+  { href: emailHref, key: 'hero.link.email' },
+] as const
 ---
 
 <html lang={lang}>
@@ -54,6 +76,23 @@ const hreflangLangs = [SITE_LANG_DEFAULT, otherLang(SITE_LANG_DEFAULT)] as const
 		<main>
 			<slot />
 		</main>
+		<footer class="wrap foot">
+			{/*
+			 * Марка и год — макетные, локали не касаются: имя живёт в `SITE_NAME`
+			 * (тот же источник, что у шапки), год — «2026» из подписи макета.
+			 */}
+			<span>{SITE_NAME} · 2026</span>
+			<span class="foot-links">
+				{
+					footLinks.map((link, index) => (
+						<>
+							{index > 0 && <span aria-hidden="true"> · </span>}
+							<a href={link.href}>{t(lang, link.key)}</a>
+						</>
+					))
+				}
+			</span>
+		</footer>
 	</body>
 </html>
 
@@ -109,4 +148,20 @@ const hreflangLangs = [SITE_LANG_DEFAULT, otherLang(SITE_LANG_DEFAULT)] as const
 		font-weight: 650;
 		letter-spacing: -0.02em;
 	}
-</style>
+
+	/* Подвал — тихое закрытие страницы: марка слева, три ссылки справа. Никакой
+	   заливки и линеек: после тёмной плашки контактов ему и не нужно ничего. */
+	.foot {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: 14px;
+		padding: 44px 0 60px;
+		color: var(--muted);
+		font-size: var(--fs-footer);
+	}
+
+	.foot-links {
+		font-family: var(--font-mono);
+	}</style>

@@ -37,15 +37,15 @@ const { lang } = Astro.props
 </div>
 
 <style>
-	/* Плашка — последний элемент страницы, поэтому ей дан и нижний отступ:
-	   в макете воздух под ней давал футер, которого в этой сборке нет. */
+	/* Плашка прижата к подвалу без нижнего отступа: воздух под ней даёт `.foot`,
+	   ровно как в макете. */
 	.contact {
 		background: var(--ink);
 		color: var(--on-ink);
 		border-radius: 14px;
 		padding: 56px 48px;
 		text-align: center;
-		margin: 20px 0 60px;
+		margin: 20px 0 0;
 	}
 
 	.contact h2 {
