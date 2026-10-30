@@ -29,8 +29,19 @@ export const UI = {
     'hero.title': 'Строю агентные системы — и рабочие места, в которых агенты работают.',
     'hero.lede':
       'Python, FastAPI, TypeScript, MCP. Довожу LLM до продакшена: от планировщика, который правится словами, до автономной сети каналов с монетизацией.',
-    'hero.cta.primary': 'Спросить про мои проекты',
     'hero.cta.resume': 'Резюме PDF',
+    /*
+     * Агент: форма вопроса в герое и её деградация до ссылки на проекты. Ключ
+     * `hero.cta.primary` («Спросить про мои проекты») убран вместе с заменой
+     * одноимённой ссылки на саму форму — приглашение осталось только в
+     * `agent.placeholder`, чтобы не было двух строк про одно и то же.
+     */
+    'agent.label': 'Вопрос к агенту',
+    'agent.placeholder': 'Спросите про мои проекты — например, про очереди',
+    'agent.submit': 'Спросить',
+    'agent.thinking': 'Смотрю по проектам…',
+    'agent.offline': 'Агент сейчас недоступен.',
+    'agent.fallback': 'К списку проектов',
     'pipeline.num': '01 — Как я строю',
     'pipeline.title': 'Мой конвейер разработки — не «спросил у ChatGPT».',
     'pipeline.sub':
@@ -98,8 +109,14 @@ export const UI = {
     'hero.title': 'I build agentic systems — and the workspaces where agents do the work.',
     'hero.lede':
       'Python, FastAPI, TypeScript, MCP. I take LLMs to production: from a planner you edit in plain words to an autonomous network of channels with monetisation.',
-    'hero.cta.primary': 'Ask about my projects',
     'hero.cta.resume': 'Resume PDF',
+    // Агент — см. комментарий в русском блоке выше.
+    'agent.label': 'Question for the agent',
+    'agent.placeholder': 'Ask about my projects — for example, about queues',
+    'agent.submit': 'Ask',
+    'agent.thinking': 'Searching my projects…',
+    'agent.offline': 'The agent is unavailable right now.',
+    'agent.fallback': 'See the project list',
     'pipeline.num': '01 — How I build',
     'pipeline.title': 'My development pipeline is not "I asked ChatGPT".',
     'pipeline.sub':

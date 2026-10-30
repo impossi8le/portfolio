@@ -1,0 +1,275 @@
+---
+/**
+ * Агент в интерфейсе: форма вопроса, которая честно деградирует.
+ *
+ * Единственный островок JavaScript на сайте. Никакого фреймворка здесь нет и не
+ * должно быть: скрипт ниже обрабатывается Astro как обычный модуль и попадает в
+ * сборку только тех страниц, где компонент отрисован (`/` и `/en/`). Во всех
+ * остальных страницах тегов `<script>` по-прежнему ноль.
+ *
+ * **Деградация — состояние по умолчанию, а не исключение.** `astro preview`
+ * статику отдаёт, но Pages Functions не выполняет, поэтому локально эндпоинта не
+ * существует; посетитель на медленной связи, исчерпанный дневной бюджет и авария
+ * Cloudflare приходят туда же. Поэтому форма приходит со страницы скрытой, а
+ * видна сразу — рабочая замена: заместитель, который оставляет посетителю дело
+ * (ссылка на проекты ниже), а не сообщение о поломке.
+ *
+ * Порядок состояний:
+ *  1. разметка: форма `hidden`, замена видна;
+ *  2. скрипт на монтировании дёргает эндпоинт дешёвым пробником (пустой вопрос
+ *     обработчик отсекает на разборе тела, до лимита и до модели — проба не
+ *     стоит ничего и не тратит бюджет);
+ *  3. эндпоинт ответил — форма показывается, замена убирается;
+ *  4. эндпоинт отказал (нет ответа, 404/405, 429, 5xx) — остаётся замена;
+ *  5. отказ приходит и на сам вопрос (429/503) — форма убирается обратно,
+ *     возвращается замена.
+ *
+ * Ответ на успех кладётся в `[data-agent-answer]`; отказ — приглашение к
+ * `[data-agent-fallback]`. Ни одна строка разметки не написана литералом: всё
+ * через `t(lang, …)`, обе локали обязаны нести каждый ключ.
+ */
+import type { Lang } from '../i18n/routes'
+import { t } from '../i18n/ui'
+
+interface Props {
+  /** Локаль страницы: выбирает строки формы и подписи заместителя. */
+  lang: Lang
+}
+
+const { lang } = Astro.props
+---
+
+<div class="ask" data-agent-root data-agent-lang={lang}>
+	<form class="form" data-agent-form hidden>
+		<label class="sr-only" for="agent-question">{t(lang, 'agent.label')}</label>
+		<input
+			class="input"
+			id="agent-question"
+			name="question"
+			type="text"
+			autocomplete="off"
+			placeholder={t(lang, 'agent.placeholder')}
+		/>
+		<button class="btn" type="submit">{t(lang, 'agent.submit')}</button>
+	</form>
+
+	<p class="status" data-agent-status hidden aria-live="polite">{t(lang, 'agent.thinking')}</p>
+
+	<p class="answer" data-agent-answer hidden aria-live="polite"></p>
+
+	<div class="fallback" data-agent-fallback>
+		<p class="fallback-note">{t(lang, 'agent.offline')}</p>
+		<a class="fallback-link" href="#projects">{t(lang, 'agent.fallback')}</a>
+	</div>
+</div>
+
+<script>
+  /*
+   * Два состояния живут в одном проходе: показываем форму или замену. Функции
+   * `reveal`/`degrade` держат это переключение в одном месте, чтобы состояние
+   * нельзя было расставить по-разному в разных ветках.
+   */
+  function initAskAgent(root: HTMLElement): void {
+    const form = root.querySelector<HTMLFormElement>('[data-agent-form]')
+    const fallback = root.querySelector<HTMLElement>('[data-agent-fallback]')
+    const status = root.querySelector<HTMLElement>('[data-agent-status]')
+    const answer = root.querySelector<HTMLElement>('[data-agent-answer]')
+    const input = root.querySelector<HTMLInputElement>('input[name="question"]')
+    if (form === null || fallback === null || input === null) return
+
+    const lang = root.dataset.agentLang === 'en' ? 'en' : 'ru'
+
+    const toggle = (element: HTMLElement | null, visible: boolean): void => {
+      if (element !== null) element.hidden = !visible
+    }
+
+    const degrade = (): void => {
+      toggle(form, false)
+      toggle(status, false)
+      toggle(answer, false)
+      toggle(fallback, true)
+    }
+
+    const reveal = (): void => {
+      toggle(fallback, false)
+      toggle(form, true)
+    }
+
+    /*
+     * Эндпоинт жив, если он вообще ответил. Проба шлёт пустой вопрос: настоящий
+     * обработчик отсекает его на разборе тела (400) до лимита и до модели, то
+     * есть бесплатно. 404/405 — статика без функции (локальный preview) либо
+     * чужой метод; 429 — бюджет исчерпан; 5xx — авария. Всё это ветки отказа.
+     */
+    const isAlive = (status: number): boolean => status === 200 || status === 400
+
+    void fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ question: '', lang }),
+    })
+      .then((response) => {
+        if (isAlive(response.status)) reveal()
+      })
+      .catch(() => {
+        /* сеть недоступна — остаёмся в деградации, это и есть её случай */
+      })
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault()
+      const question = input.value.trim()
+      if (question.length === 0) return
+
+      toggle(answer, false)
+      toggle(status, true)
+
+      void fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ question, lang }),
+      })
+        .then(async (response) => {
+          if (!response.ok) {
+            degrade()
+            return
+          }
+          const data = (await response.json()) as { answer?: unknown }
+          const text = typeof data.answer === 'string' ? data.answer.trim() : ''
+          // Пустой ответ — тот же отказ: показывать пустоту нельзя.
+          if (text.length === 0) {
+            degrade()
+            return
+          }
+          if (answer !== null) {
+            answer.textContent = text
+          }
+          toggle(status, false)
+          toggle(answer, true)
+        })
+        .catch(() => degrade())
+    })
+  }
+
+  const roots = document.querySelectorAll<HTMLElement>('[data-agent-root]')
+  roots.forEach(initAskAgent)
+</script>
+
+<style>
+	/*
+	 * Компонент стоит в ряду действий героя, поэтому его корень — колонка,
+	 * которая растягивается в доступную ширину. Содержимое (форма либо замена)
+	 * живёт внутри и переключается атрибутом `hidden`.
+	 */
+	.ask {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		flex: 1 1 320px;
+	}
+
+	.form {
+		display: flex;
+		gap: 12px;
+		align-items: center;
+		flex-wrap: wrap;
+	}
+
+	/*
+	 * `[hidden]` обязан победить `display`, объявленный выше: правило агента
+	 * браузера проигрывает по специфичности классовому селектору, и без этой
+	 * строки скрытая форма осталась бы видимой. Касается только элементов с
+	 * собственным `display`.
+	 */
+	.form[hidden],
+	.fallback[hidden] {
+		display: none;
+	}
+
+	.input {
+		flex: 1 1 auto;
+		min-width: 0;
+		padding: 12px 14px;
+		border: 1px solid var(--line);
+		border-radius: 7px;
+		background: var(--surface);
+		color: var(--ink);
+		font-family: var(--font-sans);
+		font-size: var(--fs-action);
+	}
+
+	.input::placeholder {
+		color: var(--muted);
+	}
+
+	.input:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+
+	.btn {
+		background: var(--ink);
+		color: var(--on-ink);
+		padding: 12px 22px;
+		border: 1px solid var(--ink);
+		border-radius: 7px;
+		font-family: var(--font-sans);
+		font-size: var(--fs-action);
+		font-weight: 520;
+		cursor: pointer;
+	}
+
+	.btn:hover {
+		background: var(--accent);
+		border-color: var(--accent);
+	}
+
+	.status,
+	.answer {
+		color: var(--muted);
+		font-size: var(--fs-note);
+	}
+
+	.answer {
+		color: var(--ink);
+	}
+
+	/* Замена: не извинение, а дело — заметка и ссылка на проекты ниже. */
+	.fallback {
+		display: flex;
+		gap: 12px;
+		align-items: baseline;
+		flex-wrap: wrap;
+	}
+
+	.fallback-note {
+		color: var(--muted);
+		font-size: var(--fs-link);
+	}
+
+	.fallback-link {
+		font-size: var(--fs-action);
+		font-weight: 520;
+		border-bottom: 1px solid var(--line);
+		padding-bottom: 2px;
+	}
+
+	.fallback-link:hover {
+		border-color: var(--accent);
+	}
+
+	/*
+	 * Скрытый текст для доступности: подпись к полю обязана существовать для
+	 * скринридера, но в макете её нет. Тот же приём, что у фильтра проектов.
+	 */
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
+	}
+</style>

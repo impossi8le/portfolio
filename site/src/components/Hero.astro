@@ -1,14 +1,22 @@
 ---
 /**
- * Герой главной: надзаголовок, крупный заголовок, лид, два действия и три
- * ссылки. Вёрстка повторяет утверждённый макет `mockups/index-ru.html`.
+ * Герой главной: надзаголовок, крупный заголовок, лид, действия и три ссылки.
+ * Вёрстка повторяет утверждённый макет `mockups/index-ru.html`.
  *
  * Тексты берутся из словаря через `t(lang, …)` — ни одной строки в разметке.
  * Адреса действий и ссылок — из `config/site.ts`, ни одного литерала URL.
+ *
+ * Первое действие героя — не ссылка, а `<AskAgent>`: по макету и спеке кнопка
+ * героя «Спросить про мои проекты» запускает агента, а не ведёт в мессенджер.
+ * Компонент и есть этот агент — форма вопроса, которая при недоступном API
+ * честно уступает место ссылке на проекты. Он же — единственный островок
+ * JavaScript на сайте; герой стоит только на `/` и `/en/`, поэтому в остальные
+ * страницы скрипт не попадает.
  */
 import type { Lang } from '../i18n/routes'
 import { t } from '../i18n/ui'
 import { SITE_GITHUB_URL, CONTACT_TELEGRAM_URL, CONTACT_EMAIL, RESUME_URL } from '../config/site'
+import AskAgent from './AskAgent.astro'
 
 interface Props {
   /** Локаль страницы. */
@@ -25,7 +33,7 @@ const emailHref = `mailto:${CONTACT_EMAIL}`
 	<p class="lede">{t(lang, 'hero.lede')}</p>
 
 	<div class="cta">
-		<a class="btn" href={CONTACT_TELEGRAM_URL}>{t(lang, 'hero.cta.primary')}</a>
+		<AskAgent lang={lang} />
 		<a class="btn ghost" href={RESUME_URL}>{t(lang, 'hero.cta.resume')}</a>
 	</div>
 
