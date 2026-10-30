@@ -1,15 +1,23 @@
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 /**
- * Vitest запускает только юнит-тесты из `tests/unit`.
+ * Vitest запускает юнит-тесты, исключая e2e.
  *
  * E2E-спецификации в `tests/e2e` принадлежат Playwright: у них другой раннер,
- * другие глобалы (`test`/`expect` из `@playwright/test`) и живой браузер. Без
- * этого include`а vitest по умолчанию собирает и их, пытается выполнить в своей
- * среде и падает — то есть ломает `npm test` после появления первой e2e-спеки.
+ * другие глобалы (`test`/`expect` из `@playwright/test`) и живой браузер, поэтому
+ * vitest обязан их пропускать — иначе `npm test` падает после появления первой
+ * e2e-спеки.
+ *
+ * Исключение, а не `include`-белый список: белый список молча не запускает
+ * юнит-тест, положенный вне `tests/unit` (например рядом с исходником), и это
+ * остаётся незамеченным. С исключением работает обычное обнаружение vitest по
+ * умолчанию, и новый юнит-тест подхватывается там, где бы он ни лежал.
+ *
+ * `configDefaults.exclude` обязателен: собственный `exclude` заменяет дефолтный
+ * целиком, и без него vitest идёт в `node_modules` и запускает чужие тесты.
  */
 export default defineConfig({
 	test: {
-		include: ['tests/unit/**/*.test.ts'],
+		exclude: [...configDefaults.exclude, 'tests/e2e/**'],
 	},
 })

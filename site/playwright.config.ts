@@ -10,6 +10,11 @@
  */
 import { defineConfig, devices } from '@playwright/test'
 
+// `process` не объявлен типами: `@types/node` в проект не установлен, а этот
+// файл проверяется `astro check`. Объявление локальное и узкое — ровно то, что
+// здесь используется; тянуть целый пакет типов ради одной переменной незачем.
+declare const process: { env: Record<string, string | undefined> }
+
 const PORT = 4321
 
 export default defineConfig({
@@ -24,7 +29,10 @@ export default defineConfig({
 	webServer: {
 		command: `npm run build && npm run preview -- --host 127.0.0.1 --port ${PORT}`,
 		url: `http://127.0.0.1:${PORT}`,
-		reuseExistingServer: true,
+		// Локально переиспользование удобно: поднятый preview не гасится между
+		// прогонами. В CI — запрещено: сервер на порту мог остаться от прошлой
+		// сборки, и тест молча утверждал бы старое состояние против нового кода.
+		reuseExistingServer: !process.env.CI,
 		timeout: 180_000,
 	},
 })
