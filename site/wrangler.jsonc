@@ -1,0 +1,10 @@
+// Конфигурация Cloudflare Pages.
+// Хостинг — Pages (не Workers Static Assets): даёт бесплатный *.pages.dev, авто-SSL и DNS.
+// `name` должен совпадать с именем проекта в аккаунте Cloudflare Pages.
+// Биндинги AI и KV добавляются отдельной задачей плана, здесь их нет.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "impossi8le-portfolio",
+  "pages_build_output_dir": "dist",
+  "compatibility_date": "2026-10-30"
+}

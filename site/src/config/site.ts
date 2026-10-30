@@ -1,0 +1,30 @@
+/**
+ * Единственный источник абсолютных адресов и имени сайта.
+ *
+ * Все абсолютные URL (canonical, hreflang, og:url, sitemap) обязаны браться
+ * отсюда — при переезде на свой домен правится одна переменная окружения.
+ */
+
+/**
+ * Фолбэк для сборки без переменных окружения — бесплатный домен Cloudflare
+ * Pages. Переопределяется переменной окружения `SITE_URL` (см. deploy.yml).
+ */
+const FALLBACK_SITE_URL = 'https://impossi8le.pages.dev'
+
+/** Значение из окружения, обрезанное по краям; пустая строка считается отсутствием. */
+function readUrl(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined
+}
+
+/** Абсолютный адрес сайта без завершающего слэша. */
+export const SITE_URL: string = (
+  readUrl(import.meta.env.SITE_URL) ??
+  readUrl(import.meta.env.PUBLIC_SITE_URL) ??
+  FALLBACK_SITE_URL
+).replace(/\/+$/, '')
+
+/** Имя сайта для `<title>` и `og:site_name`. */
+export const SITE_NAME: string = 'Daniil · impossi8le'
+
+/** Локаль по умолчанию: корень сайта — русская версия, английская живёт в `/en/`. */
+export const SITE_LANG_DEFAULT = 'ru'

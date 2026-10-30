@@ -1,0 +1,47 @@
+/*
+ * Дизайн-токены — единственный источник визуальных значений.
+ *
+ * Правило: компонент не содержит литеральных цветов и размеров шрифта,
+ * он обращается только к переменным отсюда. Значения сняты с утверждённого
+ * макета `mockups/index-ru.html` и менять их можно только здесь.
+ */
+
+:root {
+  /* палитра */
+  --bg: #faf9f7;
+  --surface: #ffffff;
+  --ink: #17170f;
+  --muted: #6f6d66;
+  --line: #e6e3dd;
+  --accent: #c2410c;
+  --mono-bg: #f2f0eb;
+
+  /* геометрия */
+  --maxw: 1080px;
+  --measure: 70ch;
+
+  /* шрифты — только системный стек, веб-шрифты не подключаем */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  color-scheme: light;
+}
+
+/*
+ * Тёмная тема. Переопределяются те же переменные, что и в `:root`, — семейство
+ * нейтральных тонов остаётся тёплым, а --accent светлеет, чтобы держать контраст
+ * не ниже 4.5:1 на --bg.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131210;
+    --surface: #1c1b16;
+    --ink: #f2f0eb;
+    --muted: #a09d95;
+    --line: #2e2c26;
+    --accent: #fb923c;
+    --mono-bg: #21201a;
+
+    color-scheme: dark;
+  }
+}

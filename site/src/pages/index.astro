@@ -1,0 +1,56 @@
+---
+import '../styles/tokens.css'
+import { SITE_URL, SITE_NAME, SITE_LANG_DEFAULT } from '../config/site'
+
+const canonical = new URL(Astro.url.pathname, SITE_URL).href
+---
+
+<html lang={SITE_LANG_DEFAULT}>
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="canonical" href={canonical} />
+		<title>{SITE_NAME}</title>
+	</head>
+	<body>
+		<main class="wrap">
+			<p class="eyebrow">{SITE_NAME}</p>
+			<h1>Каркас готов — страницы собираются, токены на месте.</h1>
+			<p class="lede">
+				Заглушка первого этапа. Реальные разделы появятся в следующих задачах
+				плана; эта страница существует, чтобы сборка и деплой были проверены.
+			</p>
+		</main>
+	</body>
+</html>
+
+<style>
+	body {
+		background: var(--bg);
+		color: var(--ink);
+		font-family: var(--font-sans);
+	}
+
+	.wrap {
+		max-width: var(--maxw);
+		margin: 0 auto;
+		padding: 0 28px;
+	}
+
+	main {
+		padding: 84px 0 64px;
+	}
+
+	.eyebrow {
+		font-family: var(--font-mono);
+		color: var(--accent);
+	}
+
+	.lede {
+		max-width: var(--measure);
+		color: var(--muted);
+	}
+</style>
