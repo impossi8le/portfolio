@@ -83,7 +83,12 @@ const nextName =
     : (projects.find((p) => p.data.caseSlug === next.data.slug)?.data[lang].name ?? null)
 ---
 
-<Base lang={lang} title={`${projectName} · ${SITE_NAME}`} path={`case/${entry.data.slug}`}>
+<Base
+	lang={lang}
+	title={`${projectName} · ${SITE_NAME}`}
+	description={lede}
+	path={`case/${entry.data.slug}`}
+>
 	<div class="wrap case">
 		<a class="back" href={localizePath('', lang)}>{t(lang, 'case.back')}</a>
 

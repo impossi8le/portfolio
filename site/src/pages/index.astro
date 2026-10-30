@@ -7,11 +7,16 @@ import ProjectGrid from '../components/ProjectGrid.astro'
 import StackMatrix from '../components/StackMatrix.astro'
 import Contact from '../components/Contact.astro'
 import { SITE_NAME, SITE_LANG_DEFAULT } from '../config/site'
+import { t } from '../i18n/ui'
 
 const lang = SITE_LANG_DEFAULT
+
+// Описание для `<meta name="description">` — лид героя: тот же утверждённый
+// текст, что читает посетитель, а не второй набор слов для поисковика.
+const description = t(lang, 'hero.lede')
 ---
 
-<Base lang={lang} title={SITE_NAME}>
+<Base lang={lang} title={SITE_NAME} description={description}>
 	<Hero lang={lang} />
 	<StatGrid lang={lang} />
 	<Pipeline lang={lang} />

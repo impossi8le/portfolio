@@ -5,7 +5,7 @@
  * поэтому обе страницы рендерит один `CaseView`.
  *
  * См. комментарии в `pages/case/[slug].astro`: сборка падает, если у кейса нет
- * проекта, а несуществующий slug отдаёт 404 у хоста.
+ * проекта, а несуществующий slug отдаёт `404.html` (см. `pages/404.astro`).
  */
 import type { CollectionEntry } from 'astro:content'
 import { getCollection } from 'astro:content'

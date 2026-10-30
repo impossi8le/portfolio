@@ -76,6 +76,15 @@ export const UI = {
      * как и везде: в разметке ни одной строки. Номер секции (01–06) относится к
      * позиции раздела, а не к номеру кейса в шапке.
      */
+    /*
+     * Страница 404. Файл один на обе локали (Pages отдаёт его на любой
+     * неизвестный адрес), поэтому обе локали показаны рядом, каждая со своей
+     * подписью и своей ссылкой назад. Отдельный ключ на локали, а не один общий
+     * текст на два языка: `t` обязан отдавать строку нужной локали.
+     */
+    'notfound.title': 'Страницы нет.',
+    'notfound.note': 'Адрес мог устареть, или в нём опечатка.',
+    'notfound.back': '← В портфолио',
     'case.back': '← Все проекты',
     'case.num': 'Кейс',
     'case.meta.role': 'Роль',
@@ -147,6 +156,10 @@ export const UI = {
     'contact.telegram': 'Message on Telegram',
     'contact.resume': 'Download resume',
     // Страница кейса — см. комментарий в русском блоке выше.
+    // Страница 404 — см. комментарий в русском блоке выше.
+    'notfound.title': 'No such page.',
+    'notfound.note': 'The address may be outdated, or there is a typo in it.',
+    'notfound.back': '← Back to the portfolio',
     'case.back': '← All projects',
     'case.num': 'Case',
     'case.meta.role': 'Role',

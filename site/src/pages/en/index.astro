@@ -8,13 +8,17 @@ import StackMatrix from '../../components/StackMatrix.astro'
 import Contact from '../../components/Contact.astro'
 import { SITE_NAME, SITE_LANG_DEFAULT } from '../../config/site'
 import { otherLang } from '../../i18n/routes'
+import { t } from '../../i18n/ui'
 
 // Эта страница — английская по своему адресу (`/en/`). Сама локаль выводится из
 // `site.ts`: она противоположна локали по умолчанию, второго литерала нет.
 const lang = otherLang(SITE_LANG_DEFAULT)
+
+// Описание — тот же лид героя, что читает посетитель, в этой локали.
+const description = t(lang, 'hero.lede')
 ---
 
-<Base lang={lang} title={SITE_NAME}>
+<Base lang={lang} title={SITE_NAME} description={description}>
 	<Hero lang={lang} />
 	<StatGrid lang={lang} />
 	<Pipeline lang={lang} />

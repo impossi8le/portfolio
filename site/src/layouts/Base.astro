@@ -33,17 +33,47 @@ interface Props {
   /** Заголовок вкладки. */
   title: string
   /**
+   * Описание страницы для `<meta name="description">`. Берётся из уже
+   * утверждённого текста страницы (лид героя, вводная кейса), а не пишется
+   * здесь: у layout нет своего текста. Пустое значение — это отсутствие
+   * описания, и тогда срабатывает фолбэк (см. `metaDescription`).
+   */
+  description?: string
+  /**
    * Путь страницы без префикса локали (`case/ai-card-generator`). Задаёт
    * canonical и взаимные hreflang: у главной он пуст и совпадает с корнем, у
    * внутренних страниц без него canonical указывал бы на главную, а hreflang-
    * пары — на чужие адреса.
+   *
+   * `null` — у страницы нет адреса, который стоит индексировать (404).
    */
-  path?: string
+  path?: string | null
+  /**
+   * Показывать ли переключатель языка. На 404 его нет: файл один на обе локали,
+   * а переключатель строит адрес из пути текущей страницы — из `/404` он повёл
+   * бы на `/en/404`, которого не существует.
+   */
+  langSwitch?: boolean
 }
 
-const { lang, title, path = '' } = Astro.props
-const canonical = absoluteUrl(path, lang)
-const alts = alternateUrls(path)
+const { lang, title, description, path = '', langSwitch = true } = Astro.props
+
+/*
+ * Описание обязательно у каждой страницы: без `<meta name="description">`
+ * поисковик показывает в выдаче случайный обрывок. Фолбэк — уже утверждённый
+ * лид героя, поэтому страница не может выйти совсем без описания, а новой
+ * маркетинговой строки здесь не заводится.
+ */
+const metaDescription = (description ?? '').trim() || t(lang, 'hero.lede')
+
+/*
+ * `path === null` — адресовать нечего: canonical на главную выдал бы
+ * несуществующий адрес за её дубль, то есть вернул бы ровно тот soft 404, ради
+ * которого страница и заведена. Поэтому canonical и hreflang не отдаются вовсе.
+ */
+const addressable = path !== null
+const canonical = addressable ? absoluteUrl(path, lang) : null
+const alts = addressable ? alternateUrls(path) : null
 const hreflangLangs = [SITE_LANG_DEFAULT, otherLang(SITE_LANG_DEFAULT)] as const
 const emailHref = `mailto:${CONTACT_EMAIL}`
 
@@ -75,19 +105,24 @@ const footLinks = [
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<link rel="canonical" href={canonical} />
+		<meta name="description" content={metaDescription} />
+		{canonical !== null && <link rel="canonical" href={canonical} />}
 		{
-			hreflangLangs.map((alternate) => (
-				<link rel="alternate" hreflang={alternate} href={alts.byLang[alternate]} />
-			))
+			alts !== null && (
+				<>
+					{hreflangLangs.map((alternate) => (
+						<link rel="alternate" hreflang={alternate} href={alts.byLang[alternate]} />
+					))}
+					<link rel="alternate" hreflang="x-default" href={alts.xDefault} />
+				</>
+			)
 		}
-		<link rel="alternate" hreflang="x-default" href={alts.xDefault} />
 		<title>{title}</title>
 	</head>
 	<body>
 		<header class="wrap bar">
 			<p class="brand">{SITE_NAME}</p>
-			<LangSwitch lang={lang} />
+			{langSwitch && <LangSwitch lang={lang} />}
 		</header>
 		<main>
 			<slot />

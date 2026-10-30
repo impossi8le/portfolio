@@ -1,0 +1,113 @@
+---
+/**
+ * Страница 404 — то, что сервер отдаёт на любой неизвестный адрес.
+ *
+ * До неё `dist/` не содержал `404.html`, и Cloudflare Pages на неизвестный адрес
+ * отдавал корневой документ с кодом 200: опечатка в ссылке выглядела настоящей
+ * страницей и для посетителя, и для поисковика. Статическая сборка сама такой
+ * файл не создаёт, поэтому он заведён явно: Pages подхватывает `404.html` и
+ * отдаёт его с настоящим кодом 404.
+ *
+ * Файл один на обе локали: неизвестный адрес до сборки не доходит, определить
+ * локаль из пути здесь негде. Поэтому показаны обе — короткий блок на каждой,
+ * у каждого своя ссылка назад. Английский блок помечен `lang="en"`: иначе
+ * скринридер прочтёт его русской фонетикой. Переключатель языка отключён — он
+ * строит адрес из пути текущей страницы и с `/404` повёл бы на `/en/404`,
+ * которого нет.
+ *
+ * Разметка — обычная: layout, токены, контейнер `.wrap`. Скрипта нет, и это
+ * важно: единственный островок JavaScript на сайте живёт только на главных.
+ */
+import Base from '../layouts/Base.astro'
+import { SITE_NAME, SITE_LANG_DEFAULT } from '../config/site'
+import { localizePath, otherLang } from '../i18n/routes'
+import { t } from '../i18n/ui'
+
+const primary = SITE_LANG_DEFAULT
+const secondary = otherLang(SITE_LANG_DEFAULT)
+---
+
+<Base
+	lang={primary}
+	title={`404 · ${SITE_NAME}`}
+	description={t(primary, 'notfound.note')}
+	path={null}
+	langSwitch={false}
+>
+	<div class="wrap nf">
+		{/* Цифры декоративны: смысл несёт заголовок ниже. */}
+		<p class="code" aria-hidden="true">404</p>
+
+		<div class="msg" lang={primary}>
+			<h1>{t(primary, 'notfound.title')}</h1>
+			<p class="note">{t(primary, 'notfound.note')}</p>
+			<a class="back" href={localizePath('', primary)}>{t(primary, 'notfound.back')}</a>
+		</div>
+
+		<div class="msg" lang={secondary}>
+			<h2>{t(secondary, 'notfound.title')}</h2>
+			<p class="note">{t(secondary, 'notfound.note')}</p>
+			<a class="back" href={localizePath('', secondary)}>{t(secondary, 'notfound.back')}</a>
+		</div>
+	</div>
+</Base>
+
+<style>
+	.nf {
+		display: grid;
+		gap: 32px;
+		padding: 72px 0 24px;
+	}
+
+	.code {
+		font-family: var(--font-mono);
+		font-size: var(--fs-stat);
+		line-height: 1;
+		letter-spacing: 0.02em;
+		color: var(--accent);
+	}
+
+	.msg {
+		display: grid;
+		justify-items: start;
+		gap: 10px;
+	}
+
+	.msg h1 {
+		font-size: var(--fs-case-title);
+		font-weight: 650;
+		line-height: 1.15;
+		letter-spacing: -0.02em;
+	}
+
+	.msg h2 {
+		font-size: var(--fs-case-h2);
+		font-weight: 620;
+		line-height: 1.2;
+		letter-spacing: -0.016em;
+	}
+
+	.note {
+		max-width: var(--measure);
+		color: var(--muted);
+		font-size: var(--fs-lede);
+	}
+
+	.back {
+		color: var(--muted);
+		font-size: var(--fs-link);
+		border-bottom: 1px solid var(--line);
+		padding-bottom: 2px;
+	}
+
+	.back:hover {
+		color: var(--ink);
+		border-color: var(--accent);
+	}
+
+	@media (max-width: 640px) {
+		.nf {
+			padding-top: 48px;
+		}
+	}
+</style>
