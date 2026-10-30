@@ -28,3 +28,16 @@ export const SITE_NAME: string = 'Daniil · impossi8le'
 
 /** Локаль по умолчанию: корень сайта — русская версия, английская живёт в `/en/`. */
 export const SITE_LANG_DEFAULT = 'ru'
+
+/*
+ * ЗАГЛУШКИ — заменить до публикации: реальных значений владелец ещё не дал,
+ * никого из них нельзя выпускать наружу в текущем виде.
+ */
+/** Ссылка на Telegram для блока контактов и футера. */
+export const CONTACT_TELEGRAM_URL: string = 'https://t.me/CHANGE_ME'
+
+/** Адрес почты для блока контактов и футера. */
+export const CONTACT_EMAIL: string = 'hello@example.com'
+
+/** Файл резюме; до появления `public/resume.pdf` ссылка ведёт в никуда. */
+export const RESUME_URL: string = '/resume.pdf'

@@ -1,15 +1,13 @@
 # Сборка и публикация сайта на Cloudflare Pages.
 #
-# ВАЖНО О РАСПОЛОЖЕНИИ ФАЙЛА. GitHub Actions выполняет только workflow из
-# `.github/workflows/` в КОРНЕ репозитория. Корень этого репозитория —
-# `D:/hh/portfolio` (в git лежит и `site/`, и служебные папки), поэтому файл
-# нужно перенести в `<корень>/.github/workflows/deploy.yml` — тогда он начнёт
-# выполняться. Пути ниже заданы от корня репозитория (`working-directory: site`),
-# поэтому при переносе править в файле ничего не требуется.
+# Файл лежит в корне репозитория (`D:/hh/portfolio/.github/workflows/`) —
+# только это расположение GitHub Actions и выполняет. Проект Astro живёт на
+# уровень ниже, в `site/`, поэтому каждый шаг сборки указывает
+# `working-directory: site`.
 #
 # Запуск остаётся за заказчиком: публикация требует учётной записи Cloudflare и
 # секретов репозитория CLOUDFLARE_API_TOKEN и CLOUDFLARE_ACCOUNT_ID.
-# Переменная SITE_URL необязательна: без неё сборка берёт фолбэк из src/config/site.ts.
+# Переменная SITE_URL необязательна: без неё сборка берёт фолбэк из site/src/config/site.ts.
 
 name: Deploy to Cloudflare Pages
 
