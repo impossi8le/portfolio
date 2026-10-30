@@ -140,7 +140,19 @@ it('отвечает «нет в портфолио» на технологию 
     const res = await handleAsk({ question: 'есть ли опыт с Rust?', lang: 'ru' }, { AI: ai, RATE_LIMIT: limiter })
     expect(await res.text()).toContain('нет')
   })
-  it('возвращает 429 при превышении лимита', async () => {
+  // Проба страницы обязана быть бесплатной: пустой вопрос — 400 до лимитера и
+// до модели. Иначе каждая загрузка страницы списывала бы обращение из дневного
+// бюджета посетителя, и он получал бы 429, ещё не задав ни одного вопроса.
+it('пустой вопрос-проба не трогает лимитер и модель', async () => {
+  const ai = { run: vi.fn() }
+  const limiter = { check: vi.fn() }
+  const res = await handleAsk({ question: '', lang: 'ru' }, { AI: ai, RATE_LIMIT: limiter })
+  expect(res.status).toBe(400)
+  expect(limiter.check).not.toHaveBeenCalled()
+  expect(ai.run).not.toHaveBeenCalled()
+})
+
+it('возвращает 429 при превышении лимита', async () => {
     const limiter = { check: vi.fn().mockResolvedValue({ ok: false }) }
     const res = await handleAsk({ question: 'привет', lang: 'ru' }, { AI: {} as never, RATE_LIMIT: limiter })
     expect(res.status).toBe(429)
