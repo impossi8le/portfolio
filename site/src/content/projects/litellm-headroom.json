@@ -1,0 +1,26 @@
+{
+  "slug": "litellm-headroom",
+  "tier": "grid",
+  "kind": "Infra",
+  "visibility": "public",
+  "repoUrl": "https://github.com/impossi8le/litellm-headroom",
+  "order": 7,
+  "ru": {
+    "name": "litellm-headroom",
+    "problem": "Шлюз LLM-моделей со сжатием контекста: подмена моделей Claude на любой upstream и урезание промпта до отправки — одним клиентским адресом.",
+    "stack": ["Python 3.12.7", "LiteLLM Proxy 1.106.0", "Headroom 0.41.0", "PowerShell", "YAML"],
+    "metrics": [
+      { "value": "111", "label": "unittest" },
+      { "value": "6 983 → 93", "label": "токенов после сжатия" }
+    ]
+  },
+  "en": {
+    "name": "litellm-headroom",
+    "problem": "An LLM gateway with context compression: swap Claude models for any upstream and trim the prompt before it is sent — behind a single client endpoint.",
+    "stack": ["Python 3.12.7", "LiteLLM Proxy 1.106.0", "Headroom 0.41.0", "PowerShell", "YAML"],
+    "metrics": [
+      { "value": "111", "label": "unit tests" },
+      { "value": "6,983 → 93", "label": "tokens after compression" }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "slug": "claude-config",
+  "tier": "grid",
+  "kind": "Infra",
+  "visibility": "public",
+  "repoUrl": "https://github.com/impossi8le/CLaudeConfig",
+  "order": 6,
+  "ru": {
+    "name": "CLaudeConfig",
+    "problem": "Рабочая среда AI-native разработчика: Claude Desktop превращён из чат-бота в инструмент разработки — MCP-серверы, скиллы, локальные прокси и маршрутизация моделей.",
+    "stack": ["Node.js", "Python 3.9+", "PowerShell", "LiteLLM", "MCP"],
+    "metrics": [
+      { "value": "14", "label": "MCP-серверов" },
+      { "value": "42", "label": "скилла" }
+    ]
+  },
+  "en": {
+    "name": "CLaudeConfig",
+    "problem": "An AI-native developer's working environment: Claude Desktop turned from a chatbot into a development tool — MCP servers, skills, local proxies and model routing.",
+    "stack": ["Node.js", "Python 3.9+", "PowerShell", "LiteLLM", "MCP"],
+    "metrics": [
+      { "value": "14", "label": "MCP servers" },
+      { "value": "42", "label": "skills" }
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "slug": "menschannels",
+  "projectSlug": "menschannels",
+  "order": 5,
+  "outcome": "Автономная сеть Telegram-каналов: сбор материалов, генерация, публикация и продажа привата идут без человека, при нулевой стоимости LLM.",
+  "ru": {
+    "role": "Полный цикл — архитектура, сборщики, генерация, продажа привата",
+    "stack": "Python · Telethon · MySQL · systemd · ЮKassa",
+    "status": "работающая сеть на VPS, long polling",
+    "problem": [
+      "Контент-канал требует человека каждый день: без публикаций канал умирает, а масштабирование сети каналов линейно упирается в количество рук.",
+      "Готовые no-code платформы не подходили: под webhook не было домена, а контент требовал сбора из нескольких источников, генерации и продажи привата в одном контуре."
+    ],
+    "constraints": [
+      "Стоимость LLM должна быть нулевой. Система должна переживать rate limit бесплатного провайдера, а не платить за каждый запрос.",
+      "Один процесс должен обслуживать N каналов. Мульти-тенантность нужна с первого дня, иначе каждый канал — это отдельный деплой.",
+      "Домена под webhook не было. Пришлось сознательно отказаться от n8n в пользу long polling.",
+      "Решения по контенту должны опираться на цифры, а не на вкус. Нужен был измеренный ER, а не ощущение."
+    ],
+    "decisions": [
+      {
+        "title": "Каскадный failover по четырём бесплатным провайдерам",
+        "body": "Gemini, Groq, Cerebras и OpenRouter вызываются по цепочке: упёрся один в лимит — работу продолжает следующий.",
+        "why": "Бесплатный лимит одного провайдера не переживает рабочий день. Цепочка из четырёх — переживает, а стоимость остаётся нулевой."
+      },
+      {
+        "title": "Чистый Python вместо n8n",
+        "body": "Отказ от no-code в пользу собственного процесса на systemd, потому что под webhook не было домена.",
+        "why": "Осознанный выбор инструмента под ограничение, а не инструмент по инерции."
+      },
+      {
+        "title": "Мульти-тенантность с первого дня",
+        "body": "Один процесс обслуживает все каналы, а не по процессу на канал.",
+        "why": "Сеть из трёх каналов должна масштабироваться добавлением канала, а не добавлением сервера."
+      },
+      {
+        "title": "Research-документ по виральности",
+        "body": "Проведено исследование с измеренным ER 6,69 %, на которое опирались решения по контенту.",
+        "why": "Контентные решения, принятые по цифрам, воспроизводимы; принятые по вкусу — нет."
+      }
+    ],
+    "hardParts": [
+      {
+        "tag": "LLM-failover",
+        "title": "Провайдер упирался в лимит посреди генерации",
+        "body": "Один бесплатный провайдер заканчивался в самый неподходящий момент. Добавлена каскадная подмена следующей моделью вместо падения публикации."
+      },
+      {
+        "tag": "Деплой",
+        "title": "Webhook без домена",
+        "body": "Под webhook не было домена, поэтому весь контур переведён на long polling — это дешевле 400 ₽/мес и не требует публичного адреса."
+      }
+    ],
+    "metrics": [
+      { "value": "3", "label": "канала в сети" },
+      { "value": "4", "label": "LLM-провайдера в failover" },
+      { "value": "6,69%", "label": "измеренный ER" }
+    ],
+    "conclusion": "Проект показывает автономную систему, которая работает без человека: сбор, генерация и продажа привата в одном процессе, стоимость LLM — ноль рублей, а решения по контенту опираются на измеренный ER."
+  },
+  "en": {
+    "role": "End to end — architecture, collectors, generation, paid-private sales",
+    "stack": "Python · Telethon · MySQL · systemd · YooKassa",
+    "status": "a running network on a VPS, long polling",
+    "problem": [
+      "A content channel demands a person every day: without posts the channel dies, and scaling a network of channels hits the number of hands linearly.",
+      "Off-the-shelf no-code platforms did not fit: there was no domain for a webhook, and the content needed sourcing from several feeds, generation and paid-private sales in one loop."
+    ],
+    "constraints": [
+      "The cost of the LLM had to be zero. The system must survive a free provider's rate limit rather than pay per request.",
+      "One process must serve N channels. Multi-tenancy is needed from day one, otherwise every channel is its own deploy.",
+      "There was no domain for a webhook. n8n had to be dropped deliberately in favour of long polling.",
+      "Content decisions must rest on numbers, not taste. A measured engagement rate was needed, not a feeling."
+    ],
+    "decisions": [
+      {
+        "title": "Cascading failover across four free providers",
+        "body": "Gemini, Groq, Cerebras and OpenRouter are called in a chain: if one hits a limit, the next takes over.",
+        "why": "A single provider's free limit does not survive a working day. A chain of four does, and the cost stays at zero."
+      },
+      {
+        "title": "Plain Python instead of n8n",
+        "body": "No-code was dropped in favour of a custom systemd process, because there was no domain for a webhook.",
+        "why": "A deliberate choice of a tool that fits the constraint, not a tool by inertia."
+      },
+      {
+        "title": "Multi-tenancy from day one",
+        "body": "One process serves every channel, rather than one process per channel.",
+        "why": "A network of three channels should scale by adding a channel, not by adding a server."
+      },
+      {
+        "title": "A virality research document",
+        "body": "A study was run with a measured engagement rate of 6.69%, and content decisions leaned on it.",
+        "why": "Content decisions made on numbers are reproducible; those made on taste are not."
+      }
+    ],
+    "hardParts": [
+      {
+        "tag": "LLM failover",
+        "title": "A provider hit its limit mid-generation",
+        "body": "A free provider ran out at the worst possible moment. Cascading substitution with the next model was added instead of a failed publication."
+      },
+      {
+        "tag": "Deployment",
+        "title": "A webhook without a domain",
+        "body": "There was no domain for a webhook, so the whole loop was moved to long polling — cheaper than 400 ₽/month and needing no public address."
+      }
+    ],
+    "metrics": [
+      { "value": "3", "label": "channels in the network" },
+      { "value": "4", "label": "LLM providers in failover" },
+      { "value": "6.69%", "label": "measured engagement rate" }
+    ],
+    "conclusion": "The project shows an autonomous system that runs without a human: sourcing, generation and paid-private sales in one process, LLM cost at zero rubles, and content decisions resting on a measured engagement rate."
+  }
+}

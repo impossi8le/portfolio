@@ -1,0 +1,28 @@
+{
+  "slug": "menschannels",
+  "tier": "grid",
+  "kind": "AI",
+  "visibility": "private",
+  "caseSlug": "menschannels",
+  "order": 11,
+  "ru": {
+    "name": "MensChannels",
+    "problem": "Автономная сеть Telegram-каналов: сбор материалов, генерация, публикация и продажа привата идут без человека каждый день — один процесс обслуживает все каналы.",
+    "stack": ["Python", "Telethon", "MySQL", "systemd", "Gemini", "Groq", "Cerebras", "OpenRouter", "ЮKassa"],
+    "metrics": [
+      { "value": "3", "label": "канала в сети" },
+      { "value": "4", "label": "LLM-провайдера в failover" },
+      { "value": "6,69%", "label": "измеренный ER" }
+    ]
+  },
+  "en": {
+    "name": "MensChannels",
+    "problem": "A self-running Telegram channel network: sourcing, generation, publishing and paid-private sales run without a human every day — one process serves every channel.",
+    "stack": ["Python", "Telethon", "MySQL", "systemd", "Gemini", "Groq", "Cerebras", "OpenRouter", "YooKassa"],
+    "metrics": [
+      { "value": "3", "label": "channels in the network" },
+      { "value": "4", "label": "LLM providers in failover" },
+      { "value": "6.69%", "label": "measured engagement rate" }
+    ]
+  }
+}

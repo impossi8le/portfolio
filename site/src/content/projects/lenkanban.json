@@ -1,0 +1,26 @@
+{
+  "slug": "lenkanban",
+  "tier": "grid",
+  "kind": "Frontend",
+  "visibility": "public",
+  "repoUrl": "https://github.com/impossi8le/lenkanban",
+  "order": 5,
+  "ru": {
+    "name": "Ленканбан",
+    "problem": "Рабочее пространство отделов: доски обращений с перепиской, файлами, ролями и уведомлениями — там, где раньше были голос и личные сообщения.",
+    "stack": ["React 19", "Next.js 15", "TypeScript", "Tailwind CSS 4", "Radix UI", "Prisma 6", "PostgreSQL", "Socket.IO 4", "Vitest", "Playwright"],
+    "metrics": [
+      { "value": "2", "label": "цели сборки в Dockerfile" },
+      { "value": "1", "label": "источник правды вместо личек" }
+    ]
+  },
+  "en": {
+    "name": "Lenkanban",
+    "problem": "A workspace for departments: boards of internal requests with threads, files, roles and notifications — replacing the phone calls and DMs it grew out of.",
+    "stack": ["React 19", "Next.js 15", "TypeScript", "Tailwind CSS 4", "Radix UI", "Prisma 6", "PostgreSQL", "Socket.IO 4", "Vitest", "Playwright"],
+    "metrics": [
+      { "value": "2", "label": "Dockerfile build targets" },
+      { "value": "1", "label": "source of truth instead of DMs" }
+    ]
+  }
+}

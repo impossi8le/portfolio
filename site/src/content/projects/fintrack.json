@@ -1,0 +1,26 @@
+{
+  "slug": "fintrack",
+  "tier": "grid",
+  "kind": "Backend",
+  "visibility": "public",
+  "repoUrl": "https://github.com/impossi8le/fintrack",
+  "order": 18,
+  "ru": {
+    "name": "fintrack",
+    "problem": "Трекер финансов на Laravel: Docker поднимает весь стек — приложение, очередь, базу и сборку фронтенда — одной командой.",
+    "stack": ["PHP 8.2", "Laravel", "MySQL 8", "Redis", "Node 20", "Vite", "Docker Compose"],
+    "metrics": [
+      { "value": "1", "label": "команда поднимает весь стек" },
+      { "value": "1", "label": "воркер очереди в Compose" }
+    ]
+  },
+  "en": {
+    "name": "fintrack",
+    "problem": "A Laravel finance tracker: Docker brings up the whole stack — app, queue, database and frontend build — with a single command.",
+    "stack": ["PHP 8.2", "Laravel", "MySQL 8", "Redis", "Node 20", "Vite", "Docker Compose"],
+    "metrics": [
+      { "value": "1", "label": "command brings up the whole stack" },
+      { "value": "1", "label": "queue worker in Compose" }
+    ]
+  }
+}

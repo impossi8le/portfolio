@@ -1,0 +1,29 @@
+{
+  "slug": "gantt-ai-plan",
+  "tier": "flagship",
+  "kind": "AI",
+  "visibility": "public",
+  "repoUrl": "https://github.com/impossi8le/biocad-gantt-ai",
+  "caseSlug": "gantt-ai-plan",
+  "order": 3,
+  "ru": {
+    "name": "Gantt AI Plan",
+    "problem": "AI-native планировщик: диаграмма Ганта правится на естественном языке, а пересчёт дат и зависимостей идёт через детерминированное ядро, а не через LLM.",
+    "stack": ["Python 3.12", "FastAPI", "MCP Python SDK 2.0", "LiteLLM", "React 19", "Vite", "TypeScript", "Tailwind v4", "Docker Compose", "GitHub Actions"],
+    "metrics": [
+      { "value": "40", "label": "pytest-тестов" },
+      { "value": "20", "label": "снапшотов версий для undo" },
+      { "value": "0", "label": "LLM-ключей нужно для демо" }
+    ]
+  },
+  "en": {
+    "name": "Gantt AI Plan",
+    "problem": "An AI-native scheduler: the Gantt chart is edited in plain language, while dates and dependencies are recomputed by a deterministic engine, not by the LLM.",
+    "stack": ["Python 3.12", "FastAPI", "MCP Python SDK 2.0", "LiteLLM", "React 19", "Vite", "TypeScript", "Tailwind v4", "Docker Compose", "GitHub Actions"],
+    "metrics": [
+      { "value": "40", "label": "pytest tests" },
+      { "value": "20", "label": "version snapshots for undo" },
+      { "value": "0", "label": "LLM keys required for the demo" }
+    ]
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "slug": "hybrid-algo-trading",
+  "projectSlug": "hybrid-algo-trading",
+  "order": 7,
+  "outcome": "Гибридная крипто-торговля, где медленный LLM даёт контекст, а быстрый CatBoost на GPU исполняет реакцию: медленное мышление плюс быстрая реакция.",
+  "ru": {
+    "role": "Архитектура и research — код репозитория закрыт",
+    "stack": "Python · LLM · CatBoost на GPU",
+    "status": "приватный репозиторий, кейс с описанием архитектуры",
+    "problem": [
+      "Медленная LLM даёт качественный контекст рынка, но не успевает за ценой. Быстрая ML-модель успевает, но не понимает контекст.",
+      "Выбирать одно из двух — значит либо опаздывать, либо торговать вслепую. Нужна была архитектура, где обе скорости работают вместе."
+    ],
+    "constraints": [
+      "Реакция должна укладываться в рынок. Медленный контур не может стоять в горячем пути исполнения.",
+      "Контекст должен быть качественным. Быстрый контур не может сам «понимать» новости и режим рынка.",
+      "Код репозитория закрыт. Кейс описывает идею и разделение контуров, а не торговую стратегию."
+    ],
+    "decisions": [
+      {
+        "title": "Два контура разной скорости",
+        "body": "Медленный LLM-контур формирует контекст, быстрый CatBoost на GPU исполняет реакцию. Контуры не блокируют друг друга.",
+        "why": "«Медленное мышление плюс быстрая реакция» — единственный способ не выбирать между качеством контекста и скоростью."
+      },
+      {
+        "title": "Контекст как вход быстрой модели, а не как решение",
+        "body": "Результат работы LLM передаётся быстрой модели как признак, а не как готовое указание торговать.",
+        "why": "Так быстрая модель остаётся детерминированной и быстрой, но учитывает контекст, которого у неё самой нет."
+      },
+      {
+        "title": "GPU для быстрого контура",
+        "body": "CatBoost считается на GPU, чтобы инференс не стал узким местом.",
+        "why": "Если быстрый контур тормозит, весь смысл гибрида теряется."
+      }
+    ],
+    "hardParts": [
+      {
+        "tag": "Согласование скоростей",
+        "title": "Медленный контур тормозил горячий путь",
+        "body": "Пока LLM формировала контекст, рынок уходил. Контуры разделены так, что быстрый путь не ждёт медленный."
+      },
+      {
+        "tag": "Ограниченность данных",
+        "title": "Идея подтверждалась одной строкой описания",
+        "body": "README недоступен, поэтому архитектура восстанавливалась по описанию репозитория. Кейс честно описывает идею и разделение контуров, не выдавая пробелов за детали."
+      }
+    ],
+    "metrics": [
+      { "value": "2", "label": "контура: медленный LLM + быстрый CatBoost" },
+      { "value": "1", "label": "идея: медленное мышление + быстрая реакция" }
+    ],
+    "conclusion": "Самая интересная архитектурная идея портфеля: разделить мышление и реакцию по скоростям, а не пытаться ускорить одну модель или упростить контекст. Код закрыт, поэтому кейс остаётся описанием архитектуры."
+  },
+  "en": {
+    "role": "Architecture and research — repository code is closed",
+    "stack": "Python · LLM · CatBoost on GPU",
+    "status": "private repository, a case describing the architecture",
+    "problem": [
+      "A slow LLM supplies rich market context but cannot keep up with price. A fast ML model keeps up but does not understand the context.",
+      "Choosing one of the two means either being late or trading blind. An architecture was needed where both speeds work together."
+    ],
+    "constraints": [
+      "The reaction must fit the market. The slow loop cannot sit on the hot execution path.",
+      "The context must be rich. The fast loop cannot 'understand' news and the market regime on its own.",
+      "The repository code is closed. The case describes the idea and the split between loops, not a trading strategy."
+    ],
+    "decisions": [
+      {
+        "title": "Two loops of different speeds",
+        "body": "A slow LLM loop forms the context, a fast GPU CatBoost loop executes the reaction. The loops do not block each other.",
+        "why": "Slow thinking plus fast reflexes is the only way to avoid choosing between context quality and speed."
+      },
+      {
+        "title": "Context as input to the fast model, not as a decision",
+        "body": "The LLM's output is passed to the fast model as a feature, not as an instruction to trade.",
+        "why": "This keeps the fast model deterministic and quick while letting it account for context it does not have itself."
+      },
+      {
+        "title": "GPU for the fast loop",
+        "body": "CatBoost runs on the GPU so inference does not become a bottleneck.",
+        "why": "If the fast loop lags, the whole point of the hybrid is lost."
+      }
+    ],
+    "hardParts": [
+      {
+        "tag": "Reconciling speeds",
+        "title": "The slow loop held up the hot path",
+        "body": "While the LLM formed its context, the market moved on. The loops were split so the fast path does not wait for the slow one."
+      },
+      {
+        "tag": "Limited data",
+        "title": "The idea rested on a single line of description",
+        "body": "The README is unavailable, so the architecture was reconstructed from the repository description. The case honestly describes the idea and the loop split without passing off gaps as detail."
+      }
+    ],
+    "metrics": [
+      { "value": "2", "label": "loops: slow LLM + fast CatBoost" },
+      { "value": "1", "label": "idea: slow thinking + fast reflexes" }
+    ],
+    "conclusion": "The most interesting architecture idea in the portfolio: split thinking and reaction by speed instead of trying to speed up one model or simplify the context. The code is closed, so the case stays a description of the architecture."
+  }
+}

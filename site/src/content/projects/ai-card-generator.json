@@ -1,0 +1,30 @@
+{
+  "slug": "ai-card-generator",
+  "tier": "flagship",
+  "kind": "AI",
+  "visibility": "private",
+  "caseSlug": "ai-card-generator",
+  "order": 1,
+  "ru": {
+    "name": "AI Card Generator",
+    "problem": "BI-платформа для селлеров Wildberries и Ozon: AI-генерация карточек, аналитика конкурентов, P&L и A/B-тесты с поправкой на тренд категории.",
+    "stack": ["Python 3.12", "FastAPI", "SQLAlchemy 2.0 async", "Celery", "PostgreSQL 16", "Redis", "MinIO", "React 18", "TypeScript", "Docker Compose"],
+    "metrics": [
+      { "value": "8", "label": "сервисов в проде" },
+      { "value": "5", "label": "LLM-провайдеров" },
+      { "value": "3", "label": "агента в контуре генерации" },
+      { "value": "0", "label": "секретов в открытом виде" }
+    ]
+  },
+  "en": {
+    "name": "AI Card Generator",
+    "problem": "A BI platform for Wildberries and Ozon sellers: AI-written product copy, competitor analytics, unit economics and A/B tests corrected for category trend.",
+    "stack": ["Python 3.12", "FastAPI", "SQLAlchemy 2.0 async", "Celery", "PostgreSQL 16", "Redis", "MinIO", "React 18", "TypeScript", "Docker Compose"],
+    "metrics": [
+      { "value": "8", "label": "services in production" },
+      { "value": "5", "label": "LLM providers" },
+      { "value": "3", "label": "agents in the generation loop" },
+      { "value": "0", "label": "plaintext secrets" }
+    ]
+  }
+}

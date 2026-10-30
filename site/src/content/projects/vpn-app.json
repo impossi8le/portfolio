@@ -1,0 +1,25 @@
+{
+  "slug": "vpn-app",
+  "tier": "grid",
+  "kind": "Mobile",
+  "visibility": "private",
+  "order": 10,
+  "ru": {
+    "name": "VPN App",
+    "problem": "Монорепо клиента VPN под три платформы сразу: Android, iOS и Windows из одного ядра с матрицей возможностей на каждую.",
+    "stack": ["Flutter", "Dart", "GitHub Actions"],
+    "metrics": [
+      { "value": "3", "label": "платформы: Android, iOS, Windows" },
+      { "value": "1", "label": "матрица возможностей ядра" }
+    ]
+  },
+  "en": {
+    "name": "VPN App",
+    "problem": "A VPN client monorepo for three platforms at once: Android, iOS and Windows from a single core, each with its own capability matrix.",
+    "stack": ["Flutter", "Dart", "GitHub Actions"],
+    "metrics": [
+      { "value": "3", "label": "platforms: Android, iOS, Windows" },
+      { "value": "1", "label": "capability matrix for the core" }
+    ]
+  }
+}

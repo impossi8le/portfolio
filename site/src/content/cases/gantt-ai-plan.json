@@ -1,0 +1,146 @@
+{
+  "slug": "gantt-ai-plan",
+  "projectSlug": "gantt-ai-plan",
+  "order": 3,
+  "outcome": "Планировщик, который правится на естественном русском языке, но пересчитывает даты детерминированным ядром — LLM не имеет свободы воли.",
+  "ru": {
+    "role": "Полный цикл — scheduler-ядро, backend, frontend, деплой",
+    "stack": "FastAPI · MCP · LiteLLM · React · Docker",
+    "status": "рабочий, демо без LLM-ключа",
+    "problem": [
+      "Диаграмма Ганта в трекере — это форма. Чтобы перенести задачу на неделю, нужно открыть модальное окно, поменять дату, пересчитать зависимости руками. Люди перестают поддерживать план в актуальном состоянии, и он умирает.",
+      "Ассистент поверх такого плана бесполезен, если видит файл целиком и правит его как текст: одно неверное движение — и даты разъезжаются без объяснений."
+    ],
+    "constraints": [
+      "LLM не должен иметь свободы воли. Если модель правит план напрямую, детерминированность теряется, а ошибку нельзя воспроизвести.",
+      "Даты не могут считаться дважды по-разному. Пересчёт обязан идти через одно ядро — forward pass, backward pass, критический путь.",
+      "Деструктивные операции нельзя выполнять молча. Массовое удаление или сдвиг должны требовать подтверждения.",
+      "Демо не может зависеть от платного ключа. Рекрутер открывает сайт без баланса и без ключа."
+    ],
+    "decisions": [
+      {
+        "title": "Scheduler-движок как отдельное ядро",
+        "body": "Forward pass по топологической сортировке, backward pass с расчётом критического пути, детект циклов и каскадный сдвиг. Любая правка проходит через ядро, и даты пересчитываются детерминированно.",
+        "why": "Пока пересчёт живёт в одном месте, поведение воспроизводимо: одинаковый план и одинаковое действие дают одинаковый результат."
+      },
+      {
+        "title": "LLM работает только через whitelist MCP-инструменты",
+        "body": "Ассистент не видит сырых данных файла и обращается к плану только через набор разрешённых инструментов.",
+        "why": "Ограниченная поверхность действий — это разница между «ассистент помогает» и «ассистент однажды что-то сломал, и никто не понял что»."
+      },
+      {
+        "title": "policy.py классифицирует действия",
+        "body": "Деструктивные и массовые операции уходят в очередь подтверждения, а не выполняются сразу.",
+        "why": "Подтверждение там, где ошибка дорога, и свободное выполнение там, где она дешева."
+      },
+      {
+        "title": "Двухпроходный LLM вместо одного",
+        "body": "Первый проход — structured output с намерением, второй — стриминговая русская наррация по SSE.",
+        "why": "Разделение «что сделать» и «как это объяснить» убирает смешение машиночитаемого результата и человеческого текста."
+      },
+      {
+        "title": "Undo через снапшоты версий",
+        "body": "История версий плана хранится снапшотами с ограничением в 20 штук.",
+        "why": "Правку ассистента нужно уметь отменить так же легко, как правку руками."
+      }
+    ],
+    "hardParts": [
+      {
+        "tag": "Границы LLM",
+        "title": "Ассистент правил файл как текст",
+        "body": "В первой версии модель видела план целиком и могла поменять что угодно. Переведено на whitelist MCP-инструменты: модель просит действие, ядро его выполняет."
+      },
+      {
+        "tag": "Разбор языка",
+        "title": "Окончание падежа попадало в название задачи",
+        "body": "Команда «добавь задачу „у“» создавала задачу с именем «у» — служебное окончание разбиралось как содержимое. Разбор намерения отделён от разбора аргументов."
+      },
+      {
+        "tag": "Стриминг",
+        "title": "SSE через POST не работал на EventSource",
+        "body": "EventSource не умеет POST. Стрим переведён на fetch плюс ReadableStream — иначе русская наррация не доходила бы до клиента."
+      },
+      {
+        "tag": "Безопасность",
+        "title": "Excel читался с формулами и макросами",
+        "body": "Файл открывался без ограничений, а значит макросы и формулы попадали в обработку. Переведено на openpyxl с data_only=True: только значения, без формул и макросов."
+      }
+    ],
+    "metrics": [
+      { "value": "40", "label": "pytest-тестов" },
+      { "value": "20", "label": "снапшотов версий для undo" },
+      { "value": "0", "label": "LLM-ключей нужно для демо" }
+    ],
+    "conclusion": "Проект показывает, как выглядит AI-native по существу: LLM здесь не хозяин, а ограниченный инструмент над детерминированным ядром, и каждое деструктивное действие проходит через подтверждение."
+  },
+  "en": {
+    "role": "End to end — scheduler core, backend, frontend, deployment",
+    "stack": "FastAPI · MCP · LiteLLM · React · Docker",
+    "status": "live, demo runs without an LLM key",
+    "problem": [
+      "A Gantt chart in a tracker is a form. Moving a task by a week means opening a modal, changing a date and recomputing dependencies by hand. People stop keeping the plan current, and it dies.",
+      "An assistant over such a plan is useless if it sees the whole file and edits it as text: one wrong move and the dates drift apart with no explanation."
+    ],
+    "constraints": [
+      "The LLM must not have free will. If the model edits the plan directly, determinism is lost and an error cannot be reproduced.",
+      "Dates cannot be computed two different ways. Recalculation must go through one core — forward pass, backward pass, critical path.",
+      "Destructive operations cannot run silently. Mass deletion or shifting must require confirmation.",
+      "The demo cannot depend on a paid key. A recruiter opens the site with no balance and no key."
+    ],
+    "decisions": [
+      {
+        "title": "The scheduler engine as a separate core",
+        "body": "A forward pass over the topological sort, a backward pass computing the critical path, cycle detection and cascading shifts. Every edit goes through the core, and dates are recomputed deterministically.",
+        "why": "As long as recalculation lives in one place, behaviour is reproducible: the same plan and the same action give the same result."
+      },
+      {
+        "title": "The LLM works only through whitelisted MCP tools",
+        "body": "The assistant does not see the file's raw data and reaches the plan only through a set of allowed tools.",
+        "why": "A constrained surface of actions is the difference between 'the assistant helps' and 'the assistant broke something once and nobody understood what'."
+      },
+      {
+        "title": "policy.py classifies actions",
+        "body": "Destructive and bulk operations go into a confirmation queue instead of running immediately.",
+        "why": "Confirmation where a mistake is expensive, free execution where it is cheap."
+      },
+      {
+        "title": "A two-pass LLM instead of one",
+        "body": "The first pass is structured output with an intent; the second is streaming Russian narration over SSE.",
+        "why": "Separating what to do from how to explain it removes the mixing of machine-readable output with human text."
+      },
+      {
+        "title": "Undo through version snapshots",
+        "body": "The plan's version history is stored as snapshots, capped at twenty.",
+        "why": "An assistant's edit has to be as easy to undo as a manual one."
+      }
+    ],
+    "hardParts": [
+      {
+        "tag": "LLM boundaries",
+        "title": "The assistant edited the file as text",
+        "body": "In the first version the model saw the whole plan and could change anything. It was moved onto whitelisted MCP tools: the model requests an action, the core performs it."
+      },
+      {
+        "tag": "Language parsing",
+        "title": "A case ending leaked into the task name",
+        "body": "The command 'add task \"у\"' created a task named 'у' — a service word ending was parsed as content. Intent parsing was separated from argument parsing."
+      },
+      {
+        "tag": "Streaming",
+        "title": "SSE over POST did not work with EventSource",
+        "body": "EventSource cannot POST. The stream was moved to fetch plus ReadableStream — otherwise the Russian narration would never reach the client."
+      },
+      {
+        "tag": "Security",
+        "title": "Excel was read with formulas and macros",
+        "body": "The file opened without restrictions, so macros and formulas entered processing. It was moved to openpyxl with data_only=True: values only, no formulas or macros."
+      }
+    ],
+    "metrics": [
+      { "value": "40", "label": "pytest tests" },
+      { "value": "20", "label": "version snapshots for undo" },
+      { "value": "0", "label": "LLM keys required for the demo" }
+    ],
+    "conclusion": "The project shows what AI-native really looks like: here the LLM is not the master but a constrained tool over a deterministic core, and every destructive action passes through confirmation."
+  }
+}

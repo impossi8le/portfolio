@@ -1,0 +1,26 @@
+{
+  "slug": "vpn-cabinet",
+  "tier": "grid",
+  "kind": "Backend",
+  "visibility": "public",
+  "repoUrl": "https://github.com/impossi8le/vpn-cabinet",
+  "order": 8,
+  "ru": {
+    "name": "VPN Cabinet",
+    "problem": "Личный кабинет VPN-сервиса: вход почтой или через Telegram с возможностью связать оба способа — аккаунт больше не заперт в Telegram, без которого VPN не получить.",
+    "stack": ["Python", "HTTP", "CI"],
+    "metrics": [
+      { "value": "288", "label": "тестов" },
+      { "value": "0", "label": "SQL-запросов в публичном репо" }
+    ]
+  },
+  "en": {
+    "name": "VPN Cabinet",
+    "problem": "A VPN service's personal cabinet: sign in by email or Telegram and link both ways — the account is no longer locked inside Telegram, without which the VPN cannot be reached.",
+    "stack": ["Python", "HTTP", "CI"],
+    "metrics": [
+      { "value": "288", "label": "tests" },
+      { "value": "0", "label": "SQL queries in the public repo" }
+    ]
+  }
+}

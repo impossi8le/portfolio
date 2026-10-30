@@ -1,0 +1,102 @@
+{
+  "slug": "gitdashboard",
+  "projectSlug": "gitdashboard",
+  "order": 6,
+  "outcome": "AI-управление задачами, где задача в трекере не теряет контекст: векторная база помнит, почему так решили, что уже пробовали и какие файлы затронуты.",
+  "ru": {
+    "role": "Архитектура и backend — код репозитория закрыт",
+    "stack": "Python · LLM · векторная база контекста",
+    "status": "приватный репозиторий, кейс с описанием архитектуры",
+    "problem": [
+      "Задача в трекере теряет контекст: почему так решили, что уже пробовали, какие файлы затронуты. Через неделю никто не помнит причин решения, и ассистенту нечего показать.",
+      "Ассистент без этого контекста бесполезен: он отвечает не про этот проект, а про проекты вообще."
+    ],
+    "constraints": [
+      "Контекст не помещается в промпт. История задачи — это решения, файлы и попытки, и её нельзя вложить в одно сообщение.",
+      "Контекст должен быть доступен по смыслу, а не по подстроке. Поиск по ключевым словам не находит «что уже пробовали», если это описано другими словами.",
+      "Код репозитория закрыт. Историю приходится рассказывать архитектурой и решениями, а не выдержками из файлов."
+    ],
+    "decisions": [
+      {
+        "title": "Векторная база как память задачи",
+        "body": "Контекст задачи хранится как векторы, чтобы ассистент находил релевантное прошлое по смыслу, а не по совпадению слов.",
+        "why": "«Что уже пробовали» почти никогда не совпадает словами с текущей задачей — поиск по смыслу здесь единственный работающий."
+      },
+      {
+        "title": "Декомпозиция как часть контекста",
+        "body": "Задача разбивается на подзадачи, и каждая несёт свой кусок контекста, а не весь проект целиком.",
+        "why": "Так контекст остаётся точным: на подзадачу приходит то, что к ней относится, а не весь объём истории."
+      },
+      {
+        "title": "Полный жизненный цикл в одном месте",
+        "body": "AI-управление задачей охватывает весь цикл разработки, а не отдельный шаг.",
+        "why": "Контекст рвётся на границах инструментов; держать цикл в одном месте — способ сохранить его целиком."
+      }
+    ],
+    "hardParts": [
+      {
+        "tag": "Контекст",
+        "title": "Промпт не выдержал объёма истории",
+        "body": "Попытка вложить всю историю задачи в один запрос упирается в размер контекста. Пришлось отбирать релевантное по векторам, а не передавать всё подряд."
+      },
+      {
+        "tag": "Поиск",
+        "title": "Ключевые слова не находят смысл",
+        "body": "Поиск по подстроке не находил прошлые решения, описанные другими словами. Переведено на поиск по эмбеддингам."
+      }
+    ],
+    "metrics": [
+      { "value": "1", "label": "векторная база контекста задач" },
+      { "value": "3", "label": "составляющие: память, декомпозиция, жизненный цикл" }
+    ],
+    "conclusion": "Идея здесь одна: ассистент полезен ровно настолько, насколько полон контекст задачи. Векторная база — способ этот контекст не потерять. Код репозитория закрыт, поэтому кейс описывает архитектуру, а не выдержки из файлов."
+  },
+  "en": {
+    "role": "Architecture and backend — repository code is closed",
+    "stack": "Python · LLM · vector context store",
+    "status": "private repository, a case describing the architecture",
+    "problem": [
+      "A task in a tracker loses its context: why a decision was made, what was already tried, which files are affected. A week later nobody remembers the reasoning, and the assistant has nothing to show.",
+      "Without that context the assistant is useless: it answers about projects in general rather than about this one."
+    ],
+    "constraints": [
+      "The context does not fit in a prompt. A task's history is decisions, files and attempts, and it cannot be packed into one message.",
+      "The context must be reachable by meaning, not by substring. Keyword search does not find 'what was already tried' when it is described in other words.",
+      "The repository code is closed. The story has to be told through architecture and decisions, not through snippets of files."
+    ],
+    "decisions": [
+      {
+        "title": "A vector store as the task's memory",
+        "body": "Task context is stored as vectors so the assistant finds relevant history by meaning rather than by word match.",
+        "why": "'What was already tried' almost never shares words with the current task — semantic search is the only approach that works here."
+      },
+      {
+        "title": "Decomposition as part of the context",
+        "body": "A task is broken into subtasks, each carrying its own slice of context rather than the whole project.",
+        "why": "This keeps the context precise: a subtask receives what concerns it, not the entire history."
+      },
+      {
+        "title": "The full lifecycle in one place",
+        "body": "AI task management covers the whole development lifecycle, not a single step.",
+        "why": "Context breaks at tool boundaries; keeping the lifecycle in one place is how it is kept whole."
+      }
+    ],
+    "hardParts": [
+      {
+        "tag": "Context",
+        "title": "The prompt could not hold the history",
+        "body": "Trying to pack a task's whole history into one request runs into the context size. Relevant pieces had to be selected by vectors instead of passing everything."
+      },
+      {
+        "tag": "Search",
+        "title": "Keywords do not find meaning",
+        "body": "Substring search did not find past decisions described in other words. It was moved to embedding search."
+      }
+    ],
+    "metrics": [
+      { "value": "1", "label": "vector store for task context" },
+      { "value": "3", "label": "components: memory, decomposition, lifecycle" }
+    ],
+    "conclusion": "There is one idea here: the assistant is only as useful as the task context is complete. A vector store is how that context is not lost. The repository code is closed, so the case describes the architecture rather than snippets of files."
+  }
+}

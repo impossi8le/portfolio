@@ -1,0 +1,128 @@
+{
+  "slug": "messengers2amo",
+  "projectSlug": "messengers2amo",
+  "order": 2,
+  "outcome": "Self-hosted шлюз мессенджеров для amoCRM: менеджеры остаются в штатных чатах CRM, сообщения не теряются, а обработка держится под контролем.",
+  "ru": {
+    "role": "Полный цикл — архитектура, backend, frontend, документация",
+    "stack": "Node.js · Fastify · PostgreSQL · React · Docker",
+    "status": "публичный снимок на 29.10.2026",
+    "problem": [
+      "Компания платила внешнему сервису за интеграцию мессенджеров с amoCRM, а менеджеры работали в двух окнах: переписка в мессенджере, сделка в CRM. Сообщения терялись, история разъезжалась.",
+      "Нужна была self-hosted альтернатива, которая принимает события из мессенджеров, сохраняет сообщения, связывает диалоги с CRM и держит обработку под контролем — так, чтобы менеджеры оставались в штатных чатах amoCRM."
+    ],
+    "constraints": [
+      "Дубликаты недопустимы. Повторная попытка отправки при неопределённом результате не должна рождать второе сообщение клиенту.",
+      "Включение нельзя делать разом. У интеграции были компания, подключение и отдельный диалог — переключить всё сразу значило разом рискнуть живой перепиской.",
+      "Домен тонкий на вид, но с ловушками. Прочтение сообщения не должно закрывать ожидание ответа — обычно это путают.",
+      "Публичный репозиторий — рекрутер должен уметь запустить. Демо-стенд не может требовать npm-зависимостей и Docker."
+    ],
+    "decisions": [
+      {
+        "title": "Сохраняемые inbox и outbox с дедупликацией",
+        "body": "Входящие и исходящие сообщения проходят через сохраняемые очереди с дедупликацией и идемпотентными командами. Неопределённый результат отправки обрабатывается отдельно, чтобы повтор не породил дубликат.",
+        "why": "Слепой повтор при неясном исходе — самый частый источник двойных сообщений клиенту. Здесь этот случай обработан явно, а не оставлен на удачу."
+      },
+      {
+        "title": "Режимы отправки off / pilot / all",
+        "body": "Отправка включается поэтапно: режим пилота ограничен компанией, подключением и конкретным диалогом.",
+        "why": "Постепенное включение вместо «включили и молимся»: ошибка в новом подключении не заденет живую переписку остальных."
+      },
+      {
+        "title": "Локальный демо-стенд на SQLite",
+        "body": "Демонстрационный стенд поднимается одной командой, без npm-зависимостей и Docker.",
+        "why": "Рекрутер может увидеть проект в работе до того, как что-то установит. Проект, который нельзя запустить, не читается как проект."
+      },
+      {
+        "title": "Прочтение сообщения не закрывает ожидание ответа",
+        "body": "Статус диалога отделён от статуса сообщения: факт прочтения не считается ответом клиента.",
+        "why": "Это доменная тонкость, которую обычно смешивают, а потом расходятся отчёты о скорости ответа менеджеров."
+      }
+    ],
+    "hardParts": [
+      {
+        "tag": "Надёжность",
+        "title": "Неопределённый результат отправки",
+        "body": "Отправка могла завершиться неизвестно чем — таймаут после того, как сообщение уже ушло. Повтор вслепую рождал дубликат. Статус unknown обрабатывается отдельно и не считается неуспехом."
+      },
+      {
+        "tag": "Наблюдаемость",
+        "title": "Обработку не было видно",
+        "body": "Без метрик и читаемых логов нельзя было понять, где застряло сообщение. Добавлены health/readiness, защищённые метрики, алерты и Grafana."
+      },
+      {
+        "tag": "Операции",
+        "title": "Восстановление проверялось на репетиции",
+        "body": "Бэкап, который никогда не восстанавливали, — не бэкап. Репетиция восстановления из бэкапа проведена и описана в документации для оператора и администратора."
+      }
+    ],
+    "metrics": [
+      { "value": "7", "label": "пакетов в монорепо" },
+      { "value": "3", "label": "режима отправки" },
+      { "value": "1", "label": "команда поднимает демо-стенд" },
+      { "value": "13", "label": "слайдов в презентации проекта" }
+    ],
+    "conclusion": "Продакшн-инженерия здесь видна не в списке технологий, а в мелочах: идемпотентность, постепенное включение, честная обработка неопределённости и умение показать проект человеку, который его не писал."
+  },
+  "en": {
+    "role": "End to end — architecture, backend, frontend, documentation",
+    "stack": "Node.js · Fastify · PostgreSQL · React · Docker",
+    "status": "public snapshot as of 2026-10-29",
+    "problem": [
+      "The company paid an external service to integrate messengers with amoCRM, and its agents worked in two windows: the conversation in the messenger, the deal in the CRM. Messages got lost and history drifted apart.",
+      "What was needed was a self-hosted alternative that accepts events from messengers, stores messages, links conversations to the CRM and keeps processing under control — so that agents stay inside amoCRM's native chat."
+    ],
+    "constraints": [
+      "Duplicates are unacceptable. A retry after an uncertain result must not create a second message to the client.",
+      "Rollout could not be done all at once. The integration had a company, a connection and an individual conversation — flipping everything at once meant risking live correspondence.",
+      "The domain looks thin but has traps. Read receipts must not close the wait-for-reply state — this is usually confused.",
+      "The repo is public — a recruiter has to be able to run it. The demo stand cannot require npm dependencies and Docker."
+    ],
+    "decisions": [
+      {
+        "title": "Durable inbox and outbox with deduplication",
+        "body": "Inbound and outbound messages pass through durable queues with deduplication and idempotent commands. An uncertain send result is handled separately so a retry cannot create a duplicate.",
+        "why": "A blind retry after an unclear outcome is the most common source of double messages to a client. Here that case is handled explicitly instead of left to luck."
+      },
+      {
+        "title": "Send modes off / pilot / all",
+        "body": "Sending is turned on in stages: the pilot mode is scoped to a company, a connection and a specific conversation.",
+        "why": "Staged rollout instead of 'turn it on and pray': a bug in a new connection will not touch the live correspondence of everyone else."
+      },
+      {
+        "title": "A local demo stand on SQLite",
+        "body": "The demo stand comes up with a single command, without npm dependencies and without Docker.",
+        "why": "A recruiter can see the project working before installing anything. A project you cannot run does not read as a project."
+      },
+      {
+        "title": "A read receipt does not close the wait-for-reply state",
+        "body": "The conversation status is separated from the message status: being read does not count as the client replying.",
+        "why": "This is a domain subtlety that is usually conflated — and later the reports on agents' response times diverge."
+      }
+    ],
+    "hardParts": [
+      {
+        "tag": "Reliability",
+        "title": "The uncertain result of a send",
+        "body": "A send could end with an unknown outcome — a timeout after the message had already gone out. Retrying blindly created a duplicate. The unknown status is handled separately and is not treated as a failure."
+      },
+      {
+        "tag": "Observability",
+        "title": "Processing was invisible",
+        "body": "Without metrics and readable logs there was no way to see where a message got stuck. Health/readiness checks, protected metrics, alerts and Grafana were added."
+      },
+      {
+        "tag": "Operations",
+        "title": "Restore was proven on a rehearsal",
+        "body": "A backup that has never been restored is not a backup. A restore rehearsal was run and documented for the operator and the administrator."
+      }
+    ],
+    "metrics": [
+      { "value": "7", "label": "packages in the monorepo" },
+      { "value": "3", "label": "send modes" },
+      { "value": "1", "label": "command brings up the demo stand" },
+      { "value": "13", "label": "slides in the project deck" }
+    ],
+    "conclusion": "Production engineering shows here not in the technology list but in the details: idempotency, staged rollout, honest handling of uncertainty, and being able to show the project to someone who did not write it."
+  }
+}

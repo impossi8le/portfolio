@@ -1,0 +1,126 @@
+{
+  "slug": "vpn-app-design",
+  "projectSlug": "vpn-app-design",
+  "order": 4,
+  "outcome": "Инженерная спецификация VPN-клиента, которая нашла реальный дефект до релиза: зелёный статус выводится из состояния туннеля, а не из системного флага.",
+  "ru": {
+    "role": "Автор спецификации — инженерная документация как продукт",
+    "stack": "Kotlin · OpenVPN 3 · TunnelKit · Gradle",
+    "status": "спецификация, репозиторий открыт",
+    "problem": [
+      "VPN-клиент врёт пользователю: показывает «Подключено», когда туннель мёртв. Пользователь думает, что защищён, а трафик идёт открыто.",
+      "Причина не в одной строчке кода, а в отсутствии принципа: статус выводился из системного флага, а не из фактического состояния туннеля."
+    ],
+    "constraints": [
+      "Зелёный статус нельзя выводить из системного флага. Он обязан следовать из фактического состояния туннеля — иначе тот же дефект вернётся на следующем рефакторинге.",
+      "Ключ подписи не должен лежать в git. Его место — вне репозитория, а не в истории коммитов.",
+      "Обновления нельзя навязывать вслепую. Нужен порог версии, ниже которого клиент обязан обновиться.",
+      "У каждого факта в документе должен быть владелец. Иначе спецификация устаревает так же, как вики."
+    ],
+    "decisions": [
+      {
+        "title": "Инвариант защиты записан принципом, а не кодом",
+        "body": "В документе зафиксировано правило: зелёный статус не выводится из системного флага, только из фактического состояния туннеля.",
+        "why": "Принцип, записанный явно, переживает рефакторинг. Строчка в коде — нет."
+      },
+      {
+        "title": "Поправка с датой как единица изменения документа",
+        "body": "У каждого факта есть владелец и есть «поправка с датой» — документ меняется не молча, а видимо.",
+        "why": "Это превращает документацию из текста, который устаревает, в систему, которую можно ревьюить."
+      },
+      {
+        "title": "Порог min-supported как рычаг обновления",
+        "body": "Файл min-supported.txt задаёт версию, ниже которой клиент обязан обновиться принудительно.",
+        "why": "Принудительное обновление — единственный способ починить дефект безопасности на уже установленных клиентах."
+      },
+      {
+        "title": "Выравнивание LOAD-сегментов как инженерный факт",
+        "body": "Выравнивание 16 КБ LOAD-сегментов под NDK 27 зафиксировано явно.",
+        "why": "Такие детали всплывают только при реальной сборке; документ их сохраняет вместо того, чтобы терять."
+      }
+    ],
+    "hardParts": [
+      {
+        "tag": "Найденный дефект",
+        "title": "«Подключено» при мёртвом tun0",
+        "body": "Спецификация зафиксировала инвариант, и он же обнаружил реальный дефект: интерфейс показывал подключение при мёртвом tunnel-интерфейсе. Баг пойман документом до того, как его поймал пользователь."
+      },
+      {
+        "tag": "Секреты",
+        "title": "Ключ подписи лежал в git",
+        "body": "Ключ подписи релиза был закоммичен. Вынесен из репозитория, а история очищена так, чтобы ключ не остался в ней."
+      },
+      {
+        "tag": "Документация",
+        "title": "У фактов не было владельцев",
+        "body": "Без владельца факт устаревает первым. Введено правило владельца и поправки с датой — теперь изменение документа видно и его можно оспорить."
+      }
+    ],
+    "metrics": [
+      { "value": "1", "label": "дефект найден документом до релиза" },
+      { "value": "16", "label": "КБ — выравнивание LOAD-сегментов" },
+      { "value": "102", "label": "порог версии min-supported" }
+    ],
+    "conclusion": "Редкий навык здесь не в Kotlin, а в том, что спецификация нашла реальный дефект до пользователя. Документация как система с владельцами фактов — это уровень, с которым обычно встречаются у staff-инженеров."
+  },
+  "en": {
+    "role": "Author of the spec — engineering documentation as a product",
+    "stack": "Kotlin · OpenVPN 3 · TunnelKit · Gradle",
+    "status": "specification, repository open",
+    "problem": [
+      "The VPN client lies to the user: it shows 'Connected' while the tunnel is dead. The user believes they are protected, but traffic flows in the clear.",
+      "The cause is not one line of code but a missing principle: the status was derived from a system flag instead of the tunnel's real state."
+    ],
+    "constraints": [
+      "The green status must not be derived from a system flag. It has to follow from the tunnel's real state — otherwise the same defect returns on the next refactor.",
+      "The signing key must not live in git. It belongs outside the repository, not in commit history.",
+      "Updates cannot be forced blindly. A version threshold is needed, below which the client has to update.",
+      "Every fact in the document needs an owner. Otherwise the spec goes stale just like a wiki."
+    ],
+    "decisions": [
+      {
+        "title": "The protection invariant written as a principle, not as code",
+        "body": "The document states the rule: the green status is not derived from a system flag, only from the tunnel's real state.",
+        "why": "A principle written down explicitly survives a refactor. A line of code does not."
+      },
+      {
+        "title": "A dated correction as the unit of change",
+        "body": "Every fact has an owner and has a dated correction — the document changes visibly, not silently.",
+        "why": "This turns documentation from text that goes stale into a system that can be reviewed."
+      },
+      {
+        "title": "The min-supported threshold as an update lever",
+        "body": "The min-supported.txt file sets the version below which the client is forced to update.",
+        "why": "A forced update is the only way to fix a security defect on already installed clients."
+      },
+      {
+        "title": "LOAD-segment alignment as an engineering fact",
+        "body": "The 16 KB alignment of LOAD segments under NDK 27 is stated explicitly.",
+        "why": "Details like this surface only in a real build; the document preserves them instead of losing them."
+      }
+    ],
+    "hardParts": [
+      {
+        "tag": "Defect found",
+        "title": "'Connected' with a dead tun0",
+        "body": "The spec stated an invariant, and that invariant found a real defect: the UI showed connected while the tunnel interface was dead. The bug was caught by the document before a user caught it."
+      },
+      {
+        "tag": "Secrets",
+        "title": "The signing key was committed to git",
+        "body": "The release signing key had been committed. It was moved out of the repository, and history was rewritten so the key no longer remains in it."
+      },
+      {
+        "tag": "Documentation",
+        "title": "Facts had no owners",
+        "body": "Without an owner a fact goes stale first. A rule of ownership and dated corrections was introduced — now a document change is visible and can be challenged."
+      }
+    ],
+    "metrics": [
+      { "value": "1", "label": "defect found by the document before release" },
+      { "value": "16", "label": "KB LOAD-segment alignment" },
+      { "value": "102", "label": "min-supported version threshold" }
+    ],
+    "conclusion": "The rare skill here is not Kotlin but that the spec caught a real defect before the user did. Documentation as a system with fact owners is a level usually seen from staff engineers."
+  }
+}

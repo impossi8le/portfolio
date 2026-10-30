@@ -1,0 +1,148 @@
+{
+  "slug": "ai-card-generator",
+  "projectSlug": "ai-card-generator",
+  "order": 1,
+  "outcome": "BI-платформа для селлеров Wildberries и Ozon: генерация карточек, аналитика конкурентов, P&L и A/B-тесты, которые показывают эффект отдельно от роста рынка.",
+  "ru": {
+    "role": "Полный цикл — архитектура, backend, frontend, деплой",
+    "stack": "FastAPI · Celery · PostgreSQL · React · Docker",
+    "status": "рабочий, 8 сервисов",
+    "problem": [
+      "Карточка товара на маркетплейсе — это текст, фото и характеристики, и от них напрямую зависит выдача. Селлеры правят их наугад: переписали заголовок, продажи выросли — но выросла и вся категория, потому что начался сезон.",
+      "Готовые SaaS закрывают кусок: одни умеют генерировать текст, другие показывают аналитику, третьи считают юнит-экономику. Ни один не связывает правку карточки с деньгами так, чтобы этому можно было верить."
+    ],
+    "constraints": [
+      "Один LLM-провайдер — не вариант. Модели упираются в лимиты, меняют цены и иногда отдают пустой ответ. Ставка на одного поставщика означает, что платформа встанет.",
+      "Продукт для селлера, а не для инженера. Если для настройки нужно править конфиг и передеплоить — этим не будут пользоваться.",
+      "Данные конкурентов трогают анти-бот. Прямые запросы с сервера быстро упираются в блокировку.",
+      "Ключи пользователей — чужие деньги. API-ключи селлеров нельзя хранить так, чтобы утечка базы отдала их целиком."
+    ],
+    "decisions": [
+      {
+        "title": "Спор моделей вместо одной модели",
+        "body": "Текст для карточки пишут три модели независимо друг от друга. Затем критик ищет слабости в каждом варианте, а судья выбирает победителя и объясняет выбор.",
+        "why": "Одна модель даёт один взгляд. Три независимых взгляда плюс разбор — это разница между «сгенерировал текст» и «сгенерировал текст, который прошёл проверку»."
+      },
+      {
+        "title": "Модели описаны данными, а не кодом",
+        "body": "Реестр доступных моделей, их тарифные уровни и приоритеты лежат в базе. Добавить нового провайдера или переключить уровень для пользователя — это изменение строки, а не деплой.",
+        "why": "Рынок LLM меняется быстрее, чем выходит релиз. Если провайдер меняется только через код, продукт всегда отстаёт на один релиз."
+      },
+      {
+        "title": "A/B против тренда категории, а не «до и после»",
+        "body": "Результат правки считается как разница между изменением показателей карточки и изменением всей категории за тот же период.",
+        "why": "Это классический diff-in-diff. Без него сезонный рост выдаётся за эффект от вашей работы, и продукт учит селлера неправильным выводам."
+      },
+      {
+        "title": "Память карточки на эмбеддингах",
+        "body": "История изменений карточки хранится как векторы, и ассистент видит, что уже пробовали и чем это закончилось.",
+        "why": "Без памяти ассистент каждый раз предлагает одно и то же — включая те варианты, которые уже провалились у этого же пользователя."
+      },
+      {
+        "title": "Ключи пользователей зашифрованы по-своему у каждого",
+        "body": "Ключи шифруются производным ключом от пользователя, а не одним общим секретом приложения.",
+        "why": "Один общий секрет означает, что утечка одного значения открывает все ключи всех пользователей сразу."
+      }
+    ],
+    "hardParts": [
+      {
+        "tag": "Сбор данных",
+        "title": "Анти-бот на данных конкурентов",
+        "body": "Прямые запросы с сервера упирались в блокировку, и аналитика конкурентов начинала отдавать пустоту — молча, без ошибки. Добавлен прокси и резервный путь через веб-поиск; пустой ответ теперь отличается от «нет данных»."
+      },
+      {
+        "tag": "Наблюдаемость",
+        "title": "Задачу в очереди нельзя было проследить",
+        "body": "Логи Celery, воркеров и API не связывались между собой — по ошибке в логе нельзя было понять, от какого запроса она пришла. Сквозной request_id протащен через contextvars."
+      },
+      {
+        "tag": "Безопасность",
+        "title": "Общий секрет приложения на все ключи",
+        "body": "Первая версия шифровала ключи пользователей одним ключом приложения. Переделано на производные ключи: компрометация одного пользователя больше не открывает остальных."
+      },
+      {
+        "tag": "Методология",
+        "title": "Рост категории принимался за эффект правки",
+        "body": "Первые отчёты показывали рост, который был сезонным. Показатели пришлось пересчитывать против тренда категории — иначе продукт уверенно советовал то, что не работает."
+      }
+    ],
+    "metrics": [
+      { "value": "8", "label": "сервисов в проде" },
+      { "value": "5", "label": "LLM-провайдеров" },
+      { "value": "3", "label": "агента в контуре генерации" },
+      { "value": "0", "label": "секретов в открытом виде" }
+    ],
+    "conclusion": "Главный результат не в цифрах, а в том, что платформа переживает смену LLM-провайдера без релиза — и не советует селлеру то, что не работает."
+  },
+  "en": {
+    "role": "End to end — architecture, backend, frontend, deployment",
+    "stack": "FastAPI · Celery · PostgreSQL · React · Docker",
+    "status": "live, 8 services",
+    "problem": [
+      "A marketplace product card is copy, photos and attributes, and the search ranking depends on them directly. Sellers edit them blindly: they rewrite a title, sales rise — but the whole category rose too, because the season started.",
+      "Off-the-shelf SaaS covers a piece: some generate copy, others show analytics, others do unit economics. None ties a card edit to money in a way you can actually believe."
+    ],
+    "constraints": [
+      "A single LLM provider was not an option. Models hit rate limits, change prices and occasionally return an empty response. Betting on one vendor means the platform goes down.",
+      "A product for a seller, not for an engineer. If setup means editing a config and redeploying, nobody will use it.",
+      "Competitor data trips anti-bot defences. Direct requests from the server get blocked quickly.",
+      "Users' keys are other people's money. Sellers' API keys must not be stored so that a leaked database hands them all over."
+    ],
+    "decisions": [
+      {
+        "title": "A debate of models instead of one model",
+        "body": "Three models write the card copy independently. A critic then looks for weaknesses in each version, and a judge picks the winner and explains the choice.",
+        "why": "One model gives one point of view. Three independent views plus a review is the difference between 'it generated copy' and 'it generated copy that passed inspection'."
+      },
+      {
+        "title": "Models described by data, not by code",
+        "body": "The registry of available models, their tiers and priorities lives in the database. Adding a provider or switching a user's tier is a row change, not a deploy.",
+        "why": "The LLM market moves faster than a release cycle. If a provider only changes through code, the product is always one release behind."
+      },
+      {
+        "title": "A/B against the category trend, not 'before and after'",
+        "body": "The effect of an edit is the difference between the change in the card's metrics and the change in the whole category over the same period.",
+        "why": "This is classic diff-in-diff. Without it, seasonal growth is passed off as the effect of your work, and the product teaches the seller the wrong lessons."
+      },
+      {
+        "title": "Card memory on embeddings",
+        "body": "The card's edit history is stored as vectors, so the assistant can see what was already tried and how it turned out.",
+        "why": "Without memory the assistant keeps proposing the same thing — including the variants that already failed for this very user."
+      },
+      {
+        "title": "Each user's keys are encrypted with their own key",
+        "body": "Keys are encrypted with a key derived from the user, not with one shared application secret.",
+        "why": "One shared secret means a single leaked value exposes every key of every user at once."
+      }
+    ],
+    "hardParts": [
+      {
+        "tag": "Data collection",
+        "title": "Anti-bot on competitor data",
+        "body": "Direct server requests got blocked and competitor analytics started returning empty — silently, with no error. A proxy and a web-search fallback were added; an empty response is now distinct from 'no data'."
+      },
+      {
+        "tag": "Observability",
+        "title": "A queued task could not be traced",
+        "body": "The logs of Celery, the workers and the API were not linked — an error in the log gave no way to tell which request it came from. A request_id was threaded through contextvars end to end."
+      },
+      {
+        "tag": "Security",
+        "title": "One application secret for all keys",
+        "body": "The first version encrypted users' keys with a single application key. It was reworked to derived keys: compromising one user no longer exposes the rest."
+      },
+      {
+        "tag": "Methodology",
+        "title": "Category growth taken for the effect of an edit",
+        "body": "The first reports showed growth that was seasonal. The figures had to be recalculated against the category trend — otherwise the product confidently recommended what does not work."
+      }
+    ],
+    "metrics": [
+      { "value": "8", "label": "services in production" },
+      { "value": "5", "label": "LLM providers" },
+      { "value": "3", "label": "agents in the generation loop" },
+      { "value": "0", "label": "plaintext secrets" }
+    ],
+    "conclusion": "The main result is not in the numbers but in the fact that the platform survives an LLM provider change without a release — and never advises a seller to do what does not work."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "slug": "systemio-public",
+  "tier": "grid",
+  "kind": "Backend",
+  "visibility": "public",
+  "repoUrl": "https://github.com/impossi8le/systemio_public",
+  "order": 17,
+  "ru": {
+    "name": "systemio_public",
+    "problem": "Symfony REST для расчёта цены и оплаты: чистая архитектура без оверинжиниринга — умение остановиться на том, что нужно задаче.",
+    "stack": ["PHP", "Symfony", "Symfony Validator", "PHPUnit", "Docker"],
+    "metrics": [
+      { "value": "2", "label": "процессора оплаты: PayPal, Stripe" },
+      { "value": "1", "label": "команда инициализации: make init" }
+    ]
+  },
+  "en": {
+    "name": "systemio_public",
+    "problem": "A Symfony REST service for price calculation and payment: clean architecture without over-engineering — knowing where to stop for the task at hand.",
+    "stack": ["PHP", "Symfony", "Symfony Validator", "PHPUnit", "Docker"],
+    "metrics": [
+      { "value": "2", "label": "payment processors: PayPal, Stripe" },
+      { "value": "1", "label": "setup command: make init" }
+    ]
+  }
+}
