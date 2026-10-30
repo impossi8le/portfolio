@@ -1,0 +1,124 @@
+---
+/**
+ * Секция «Стек»: матрица из шести групп — название уровня и технологии под ним,
+ * две колонки с линиями-разделителями. Вёрстка повторяет утверждённый макет
+ * `mockups/index-ru.html`, раздел «04 — Стек».
+ *
+ * Не облако тегов: облако не читается, а сгруппированный список показывает и
+ * широту, и осознанность выбора. Разделители нарисованы фоном самой сетки
+ * (`background` под однопиксельным `gap`), как в макете, — тогда линии не
+ * двоятся на стыках строк.
+ *
+ * Группы и технологии — данные `content/stack.json` через `getStack`; номер и
+ * заголовок секции — строки словаря через `t(lang, …)`. Ни одной строки в
+ * разметке. Чисел в матрице нет намеренно: у групп нет счётного факта, который
+ * читался бы без подписи, а выдуманное число было бы приписью.
+ */
+import type { Lang } from '../i18n/routes'
+import { t } from '../i18n/ui'
+import { getStack } from '../lib/stack'
+
+interface Props {
+  /** Локаль страницы. */
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const groups = getStack(lang)
+---
+
+<section id="stack" class="section">
+	<div class="wrap">
+		<div class="sec-head">
+			<p class="sec-num">{t(lang, 'stack.num')}</p>
+			<h2>{t(lang, 'stack.title')}</h2>
+		</div>
+
+		<div class="stack">
+			{
+				groups.map((group) => (
+					<div class="stack-row">
+						<h4>{group.group}</h4>
+						<p>{group.items.join(' · ')}</p>
+					</div>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<style>
+	/* Полоса секции лежит на поверхности, а не на фоне страницы, и отделена
+	   линейками сверху и снизу — так матрица читается как вставка между
+	   секциями, ровно как в макете. */
+	.section {
+		padding-block: 80px;
+		background: var(--surface);
+		border-top: 1px solid var(--line);
+		border-bottom: 1px solid var(--line);
+	}
+
+	.sec-head {
+		margin-bottom: 44px;
+	}
+
+	/* Номер секции — тот же мелкий моноширинный надзаголовок, что и в других. */
+	.sec-num {
+		font-family: var(--font-mono);
+		font-size: var(--fs-eyebrow);
+		color: var(--muted);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		margin-bottom: 14px;
+		font-weight: 600;
+	}
+
+	h2 {
+		font-size: var(--fs-section-title);
+		letter-spacing: -0.028em;
+		font-weight: 600;
+		line-height: 1.18;
+	}
+
+	/* Две колонки; «шов» между ячейками — сам фон сетки, просвечивающий сквозь
+	   однопиксельный gap. Ячейка перекрывает его своей поверхностью. */
+	.stack {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 1px;
+		background: var(--line);
+		border: 1px solid var(--line);
+		border-radius: 11px;
+		overflow: hidden;
+	}
+
+	.stack-row {
+		background: var(--surface);
+		padding: 21px 24px;
+	}
+
+	.stack-row h4 {
+		font-size: var(--fs-stack-group);
+		text-transform: uppercase;
+		letter-spacing: 0.09em;
+		color: var(--accent);
+		font-weight: 600;
+		margin-bottom: 11px;
+	}
+
+	.stack-row p {
+		font-size: var(--fs-stack-item);
+		color: var(--muted);
+		line-height: 1.6;
+	}
+
+	@media (max-width: 880px) {
+		.section {
+			padding-block: 58px;
+		}
+
+		.stack {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

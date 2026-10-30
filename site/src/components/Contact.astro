@@ -1,0 +1,109 @@
+---
+/**
+ * Блок контактов: тёмная плашка с призывом и двумя кнопками — Telegram и
+ * резюме. Вёрстка повторяет утверждённый макет `mockups/index-ru.html`, плашку
+ * под разделом «04 — Стек».
+ *
+ * Плашка залита `--ink`, текст — `--on-ink`, как у кнопок героя: в тёмной теме
+ * эта пара инвертируется (см. `tokens.css`), и плашка остаётся контрастной, а не
+ * превращается в светлую поверхность с белым текстом.
+ *
+ * Адреса берутся из `config/site.ts`, ни одного URL-литерала. Оба адреса —
+ * заглушки из задачи 1: `CONTACT_TELEGRAM_URL` ведёт на `CHANGE_ME`, а по
+ * `RESUME_URL` файла ещё нет. Кнопки не прячем: владелец подставит значения до
+ * публикации.
+ */
+import type { Lang } from '../i18n/routes'
+import { t } from '../i18n/ui'
+import { CONTACT_TELEGRAM_URL, RESUME_URL } from '../config/site'
+
+interface Props {
+  /** Локаль страницы. */
+  lang: Lang
+}
+
+const { lang } = Astro.props
+---
+
+<div class="wrap">
+	<div class="contact">
+		<h2>{t(lang, 'contact.title')}</h2>
+		<p class="lede">{t(lang, 'contact.lede')}</p>
+		<div class="cta">
+			<a class="btn" href={CONTACT_TELEGRAM_URL}>{t(lang, 'contact.telegram')}</a>
+			<a class="btn ghost" href={RESUME_URL}>{t(lang, 'contact.resume')}</a>
+		</div>
+	</div>
+</div>
+
+<style>
+	/* Плашка — последний элемент страницы, поэтому ей дан и нижний отступ:
+	   в макете воздух под ней давал футер, которого в этой сборке нет. */
+	.contact {
+		background: var(--ink);
+		color: var(--on-ink);
+		border-radius: 14px;
+		padding: 56px 48px;
+		text-align: center;
+		margin: 20px 0 60px;
+	}
+
+	.contact h2 {
+		color: var(--on-ink);
+		font-size: var(--fs-section-title);
+		letter-spacing: -0.028em;
+		font-weight: 600;
+		line-height: 1.18;
+	}
+
+	.lede {
+		color: var(--on-ink-muted);
+		margin-top: 14px;
+		max-width: 52ch;
+		margin-inline: auto;
+		font-size: var(--fs-body);
+	}
+
+	.cta {
+		margin-top: 36px;
+		display: flex;
+		gap: 12px;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+	}
+
+	/* Кнопки инвертированы относительно плашки: светлая на тёмной заливке. */
+	.btn {
+		display: inline-block;
+		background: var(--on-ink);
+		color: var(--ink);
+		padding: 12px 22px;
+		border-radius: 7px;
+		font-size: var(--fs-action);
+		font-weight: 520;
+	}
+
+	.btn:hover {
+		background: var(--accent);
+		color: var(--on-ink);
+	}
+
+	.btn.ghost {
+		background: transparent;
+		color: var(--on-ink);
+		border: 1px solid var(--on-ink-line);
+	}
+
+	.btn.ghost:hover {
+		background: transparent;
+		border-color: var(--on-ink);
+		color: var(--on-ink);
+	}
+
+	@media (max-width: 880px) {
+		.contact {
+			padding: 42px 24px;
+		}
+	}
+</style>

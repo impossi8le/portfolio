@@ -1,0 +1,92 @@
+{
+  "ru": [
+    {
+      "group": "Backend",
+      "items": ["Python", "FastAPI", "Node.js", "TypeScript", "Fastify", "Symfony", "Laravel", "PHP"]
+    },
+    {
+      "group": "AI и LLM",
+      "items": [
+        "MCP",
+        "LiteLLM",
+        "OpenAI",
+        "Anthropic",
+        "Gemini",
+        "Groq",
+        "Cerebras",
+        "эмбеддинги и векторный поиск",
+        "мультиагентная оркестрация"
+      ]
+    },
+    {
+      "group": "Frontend",
+      "items": ["React 19", "Next.js 15", "Astro", "Tailwind", "TanStack Query", "Radix", "Vue 3"]
+    },
+    {
+      "group": "Данные",
+      "items": ["PostgreSQL", "MySQL", "Redis", "Prisma", "SQLAlchemy", "Alembic", "MinIO / S3"]
+    },
+    {
+      "group": "Mobile",
+      "items": ["Flutter", "React Native", "Kotlin", "OpenVPN 3", "TunnelKit"]
+    },
+    {
+      "group": "Инфраструктура",
+      "items": [
+        "Docker Compose",
+        "Nginx",
+        "GitHub Actions",
+        "systemd",
+        "Cloudflare",
+        "Grafana",
+        "Sentry",
+        "OpenTelemetry"
+      ]
+    }
+  ],
+  "en": [
+    {
+      "group": "Backend",
+      "items": ["Python", "FastAPI", "Node.js", "TypeScript", "Fastify", "Symfony", "Laravel", "PHP"]
+    },
+    {
+      "group": "AI & LLM",
+      "items": [
+        "MCP",
+        "LiteLLM",
+        "OpenAI",
+        "Anthropic",
+        "Gemini",
+        "Groq",
+        "Cerebras",
+        "embeddings and vector search",
+        "multi-agent orchestration"
+      ]
+    },
+    {
+      "group": "Frontend",
+      "items": ["React 19", "Next.js 15", "Astro", "Tailwind", "TanStack Query", "Radix", "Vue 3"]
+    },
+    {
+      "group": "Data",
+      "items": ["PostgreSQL", "MySQL", "Redis", "Prisma", "SQLAlchemy", "Alembic", "MinIO / S3"]
+    },
+    {
+      "group": "Mobile",
+      "items": ["Flutter", "React Native", "Kotlin", "OpenVPN 3", "TunnelKit"]
+    },
+    {
+      "group": "Infrastructure",
+      "items": [
+        "Docker Compose",
+        "Nginx",
+        "GitHub Actions",
+        "systemd",
+        "Cloudflare",
+        "Grafana",
+        "Sentry",
+        "OpenTelemetry"
+      ]
+    }
+  ]
+}

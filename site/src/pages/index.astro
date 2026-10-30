@@ -4,6 +4,8 @@ import Hero from '../components/Hero.astro'
 import StatGrid from '../components/StatGrid.astro'
 import Pipeline from '../components/Pipeline.astro'
 import ProjectGrid from '../components/ProjectGrid.astro'
+import StackMatrix from '../components/StackMatrix.astro'
+import Contact from '../components/Contact.astro'
 import { SITE_NAME, SITE_LANG_DEFAULT } from '../config/site'
 
 const lang = SITE_LANG_DEFAULT
@@ -14,4 +16,6 @@ const lang = SITE_LANG_DEFAULT
 	<StatGrid lang={lang} />
 	<Pipeline lang={lang} />
 	<ProjectGrid lang={lang} />
+	<StackMatrix lang={lang} />
+	<Contact lang={lang} />
 </Base>

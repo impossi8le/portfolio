@@ -49,6 +49,12 @@ export const UI = {
     'projects.repo': 'репозиторий',
     'projects.lock': 'код закрыт',
     'projects.lock.case': 'код закрыт · есть кейс',
+    'stack.num': '04 — Стек',
+    'stack.title': 'Чем работаю.',
+    'contact.title': 'Ищу роль AI-native разработчика.',
+    'contact.lede': 'Открыт к полной занятости и проектной работе. Пишите — отвечу быстро.',
+    'contact.telegram': 'Написать в Telegram',
+    'contact.resume': 'Скачать резюме',
   },
   en: {
     'lang.name': 'EN',
@@ -85,6 +91,12 @@ export const UI = {
     'projects.repo': 'repository',
     'projects.lock': 'code closed',
     'projects.lock.case': 'code closed · case available',
+    'stack.num': '04 — Stack',
+    'stack.title': 'What I work with.',
+    'contact.title': 'Looking for an AI-native developer role.',
+    'contact.lede': 'Open to full-time and project work. Write to me — I reply quickly.',
+    'contact.telegram': 'Message on Telegram',
+    'contact.resume': 'Download resume',
   },
 } as const satisfies Record<Lang, Record<string, string>>
 
