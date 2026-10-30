@@ -9,7 +9,7 @@
  * Фолбэк для сборки без переменных окружения — бесплатный домен Cloudflare
  * Pages. Переопределяется переменной окружения `SITE_URL` (см. deploy.yml).
  */
-const FALLBACK_SITE_URL = 'https://impossi8le.pages.dev'
+export const FALLBACK_SITE_URL = 'https://impossi8le-portfolio.pages.dev'
 
 /** Значение из окружения, обрезанное по краям; пустая строка считается отсутствием. */
 function readUrl(value: unknown): string | undefined {

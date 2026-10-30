@@ -7,7 +7,10 @@
 #
 # Запуск остаётся за заказчиком: публикация требует учётной записи Cloudflare и
 # секретов репозитория CLOUDFLARE_API_TOKEN и CLOUDFLARE_ACCOUNT_ID.
-# Переменная SITE_URL необязательна: без неё сборка берёт фолбэк из site/src/config/site.ts.
+# SITE_URL намеренно не передаётся: `vars.SITE_URL` в репозитории не заведена,
+# и пустое значение молча уводило сборку на фолбэк, который когда-то указывал на
+# несуществующий хост. Источник истины — `site/src/config/site.ts`, а тест
+# `site-config.test.ts` связывает его хост с именем проекта в `wrangler.jsonc`.
 
 name: Deploy to Cloudflare Pages
 
@@ -44,15 +47,18 @@ jobs:
         working-directory: site
         run: npm run check
 
+      # PUBLIC_RELEASE=1 включает проверку заглушек контактов: пока в
+      # `site/src/config/site.ts` стоит `CHANGE_ME`/`example.com` или нет
+      # `public/resume.pdf`, этот шаг падает и публикация не происходит.
       - name: Run unit tests
         working-directory: site
         run: npm test
+        env:
+          PUBLIC_RELEASE: '1'
 
       - name: Build
         working-directory: site
         run: npm run build
-        env:
-          SITE_URL: ${{ vars.SITE_URL }}
 
       - name: Publish to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
