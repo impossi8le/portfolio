@@ -261,7 +261,12 @@ const nextName =
 		max-width: var(--measure);
 	}
 
-	.sec-num {
+	/*
+	 * `.col .sec-num`, а не `.sec-num`: номер раздела — это `<p>` внутри `.col`,
+	 * и общее правило `.col p` (специфичность 0,1,1) перебивало бы собственный
+	 * отступ номера (0,1,0). Замер показывал 18px вместо макетных 16px.
+	 */
+	.col .sec-num {
 		font-family: var(--font-mono);
 		font-size: var(--fs-eyebrow);
 		color: var(--muted);

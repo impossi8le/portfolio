@@ -64,6 +64,14 @@ const lockKey = caseSlug === undefined ? 'projects.lock' : 'projects.lock.case'
 		border-radius: 9px;
 		padding: 19px;
 		transition: border-color 0.15s;
+		/*
+		 * Колонка, чтобы нижняя строка прижималась к низу карточки: ячейки
+		 * сетки растянуты до одной высоты в ряду, а число строк тегов у
+		 * проектов разное. Без этого подпись «репозиторий» / «код закрыт»
+		 * висит на разной высоте — замер давал разброс до 77px в одном ряду.
+		 */
+		display: flex;
+		flex-direction: column;
 	}
 
 	.card:hover {
@@ -82,9 +90,8 @@ const lockKey = caseSlug === undefined ? 'projects.lock' : 'projects.lock.case'
 		color: var(--muted);
 		line-height: 1.5;
 		/* Запас в три строки: описания разной длины, и без запаса короткая
-		   карточка выглядела бы обрезанной. Полного выравнивания нижней строки
-		   это не даёт — теги стека занимают разное число строк, и макет ведёт
-		   себя так же. */
+		   карточка выглядела бы обрезанной. Нижнюю строку выравнивает не это,
+		   а `margin-top: auto` у `.note` (см. ниже). */
 		min-height: 61px;
 	}
 
@@ -104,10 +111,13 @@ const lockKey = caseSlug === undefined ? 'projects.lock' : 'projects.lock.case'
 		border-radius: 5px;
 	}
 
-	/* Нижняя строка карточки: ссылка на репозиторий либо пометка о закрытом коде. */
+	/* Нижняя строка карточки: ссылка на репозиторий либо пометка о закрытом коде.
+	   `margin-top: auto` прижимает её к низу (карточка — колонка): в ряду
+	   подписи встают на одну линию независимо от числа строк тегов. */
 	.note {
 		display: block;
-		margin-top: 11px;
+		margin-top: auto;
+		padding-top: 11px;
 		font-family: var(--font-mono);
 		font-size: var(--fs-card-note);
 		color: var(--muted);
