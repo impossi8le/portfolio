@@ -7,7 +7,9 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/build-agent-index.mjs && astro build",
+    "build": "node scripts/check-contacts.mjs && node scripts/build-agent-index.mjs && astro build",
+    "build:test": "node scripts/build-agent-index.mjs && astro build",
+    "smoke:agent": "node scripts/smoke-agent.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",

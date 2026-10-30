@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import {
   SITE_URL,
@@ -48,30 +48,11 @@ function placeholderConstants(values: Record<string, string>): string[] {
 }
 
 /*
- * Проверка перед публикацией. В обычном `npm test` она не запускается: пока
- * владелец не дал реальные контакты, она была бы красной всегда и утопила бы
- * остальные сигналы. Деплой выставляет `PUBLIC_RELEASE=1` — и тогда сборка
- * падает с именами констант, которые всё ещё заглушки. Это и есть «красный
- * флаг вместо тихой публикации», при сохранении зелёного `npm run verify`.
+ * Жёсткие ворота публикации живут не здесь, а в `scripts/check-contacts.mjs`:
+ * они включены в `npm run build`, то есть в единственный шаг, из которого
+ * получается `dist` для любого деплоя — ручного и CI. Тест проверяет только
+ * сам детектор, чтобы «зелёная» проверка не оказалась пустой.
  */
-describe.runIf(process.env.PUBLIC_RELEASE === '1')('контакты перед публикацией', () => {
-  it('ни одна контактная константа не содержит заглушку', () => {
-    const found = placeholderConstants({
-      CONTACT_TELEGRAM_URL,
-      CONTACT_EMAIL,
-      RESUME_URL,
-    })
-    expect(found).toEqual([])
-  })
-
-  it('резюме существует по адресу RESUME_URL', () => {
-    const file = new URL(`../../public${RESUME_URL}`, import.meta.url)
-    expect(existsSync(file)).toBe(true)
-  })
-})
-
-// Сам детектор тоже тестируется: иначе «зелёная» проверка могла бы означать,
-// что она ничего не ищет.
 it('детектор заглушек находит маркеры', () => {
   expect(placeholderConstants({ A: 'https://t.me/CHANGE_ME', B: 'hello@example.com', C: '/resume.pdf' })).toEqual([
     'A',

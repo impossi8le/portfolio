@@ -22,7 +22,7 @@ export default defineConfig({
 	},
 	projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], channel: 'chrome' } }],
 	webServer: {
-		command: `npm run build && npm run preview -- --host 127.0.0.1 --port ${PORT}`,
+		command: `npm run build:test && npm run preview -- --host 127.0.0.1 --port ${PORT}`,
 		url: `http://127.0.0.1:${PORT}`,
 		// Локально переиспользование удобно: поднятый preview не гасится между
 		// прогонами. В CI — запрещено: сервер на порту мог остаться от прошлой

@@ -47,15 +47,14 @@ jobs:
         working-directory: site
         run: npm run check
 
-      # PUBLIC_RELEASE=1 включает проверку заглушек контактов: пока в
-      # `site/src/config/site.ts` стоит `CHANGE_ME`/`example.com` или нет
-      # `public/resume.pdf`, этот шаг падает и публикация не происходит.
       - name: Run unit tests
         working-directory: site
         run: npm test
-        env:
-          PUBLIC_RELEASE: '1'
 
+      # `npm run build` первым делом запускает scripts/check-contacts.mjs:
+      # пока в `site/src/config/site.ts` стоит `CHANGE_ME`/`example.com` или
+      # нет `public/resume.pdf`, сборка падает. Тот же шаг выполняет человек
+      # перед ручным `wrangler pages deploy dist`, поэтому пути деплоя равны.
       - name: Build
         working-directory: site
         run: npm run build
