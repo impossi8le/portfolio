@@ -1,10 +1,31 @@
 // Конфигурация Cloudflare Pages.
 // Хостинг — Pages (не Workers Static Assets): даёт бесплатный *.pages.dev, авто-SSL и DNS.
 // `name` должен совпадать с именем проекта в аккаунте Cloudflare Pages.
-// Биндинги AI и KV добавляются отдельной задачей плана, здесь их нет.
+//
+// Биндинги агента (задача 10):
+//  - `AI` — Workers AI. Это возможность аккаунта, а не учётные данные: ключа нет
+//    ни здесь, ни в секретах, ни в переменных окружения, и он не нужен.
+//  - `RATE_LIMIT` — KV-namespace предохранителя (лимиты и логика — в
+//    `src/agent/rate-limit.ts`).
+//
+// TODO(владелец, перед первым деплоем): заменить `id` реальным идентификатором
+// namespace. Создаётся командой
+//   npx wrangler kv namespace create RATE_LIMIT
+// Плейсхолдер оставлен намеренно: идентификатор выдаётся аккаунтом Cloudflare,
+// а у исполнителя нет ни доступа к аккаунту, ни сети до Cloudflare. Для локальной
+// разработки (`wrangler pages dev`) значение не важно — KV имитируется.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "impossi8le-portfolio",
   "pages_build_output_dir": "dist",
-  "compatibility_date": "2026-10-30"
+  "compatibility_date": "2026-10-30",
+  "ai": {
+    "binding": "AI"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "RATE_LIMIT",
+      "id": "REPLACE_WITH_KV_NAMESPACE_ID"
+    }
+  ]
 }
