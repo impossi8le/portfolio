@@ -78,7 +78,7 @@ type CaseBody = {
 
 ---
 
-### Задача 1: Каркас проекта, токены дизайна и первый деплой
+### Task 1 — Каркас проекта, токены дизайна и первый деплой
 
 **Files:**
 - Create: `site/package.json`, `site/astro.config.mjs`, `site/tsconfig.json`
@@ -159,7 +159,7 @@ git commit -m "feat: каркас Astro, токены дизайна, депло
 
 ---
 
-### Задача 2: Двуязычность RU и EN
+### Task 2 — Двуязычность RU и EN
 
 **Files:**
 - Create: `site/src/i18n/ui.ts`, `site/src/i18n/routes.ts`
@@ -223,7 +223,7 @@ git commit -m "feat: двуязычность RU/EN с переключател�
 
 ---
 
-### Задача 3: Контент-модель проектов
+### Task 3 — Контент-модель проектов
 
 **Files:**
 - Create: `site/src/content/config.ts`
@@ -302,7 +302,7 @@ git commit -m "feat: контент-модель проектов и кейсо�
 
 ---
 
-### Задача 4: Герой и блок цифр
+### Task 4 — Герой и блок цифр
 
 **Files:**
 - Create: `site/src/content/facts.json`, `site/src/lib/facts.ts`
@@ -362,7 +362,7 @@ git commit -m "feat: герой и блок цифр на данных"
 
 ---
 
-### Задача 5: Секция «Как я строю»
+### Task 5 — Секция «Как я строю»
 
 **Files:**
 - Create: `site/src/content/pipeline.json`
@@ -417,7 +417,7 @@ git commit -m "feat: секция «Как я строю» с конвейеро
 
 ---
 
-### Задача 6: Сетка проектов с фильтром
+### Task 6 — Сетка проектов с фильтром
 
 **Files:**
 - Create: `site/src/components/ProjectCard.astro`, `site/src/components/ProjectGrid.astro`
@@ -482,7 +482,7 @@ git commit -m "feat: сетка проектов и фильтр по типу �
 
 ---
 
-### Задача 7: Матрица стека и контакты
+### Task 7 — Матрица стека и контакты
 
 **Files:**
 - Create: `site/src/content/stack.json`
@@ -542,7 +542,7 @@ git commit -m "feat: матрица стека и блок контактов"
 
 ---
 
-### Задача 8: Страницы кейсов
+### Task 8 — Страницы кейсов
 
 **Files:**
 - Create: `site/src/pages/case/[slug].astro`, `site/src/pages/en/case/[slug].astro`
@@ -657,7 +657,7 @@ git commit -m "feat: страницы кейсов на обеих локаля�
 
 ---
 
-### Задача 9: Индекс проектов для агента
+### Task 9 — Индекс проектов для агента
 
 **Files:**
 - Create: `site/scripts/build-agent-index.mjs`
@@ -722,7 +722,7 @@ git commit -m "feat: генерация компактного индекса п
 
 ---
 
-### Задача 10: Агент — Pages Function с Workers AI
+### Task 10 — Агент, Pages Function на Workers AI
 
 **Files:**
 - Create: `site/functions/api/ask.ts`
@@ -813,7 +813,7 @@ git commit -m "feat: агент на Workers AI с рейт-лимитом и з
 
 ---
 
-### Задача 11: Деградация интерфейса агента
+### Task 11 — Деградация интерфейса агента
 
 **Files:**
 - Create: `site/src/components/AskAgent.astro`
@@ -872,7 +872,7 @@ git commit -m "feat: агент в интерфейсе с деградацие�
 
 ---
 
-### Задача 12: Проверка перед публикацией
+### Task 12 — Проверка перед публикацией
 
 **Files:**
 - Create: `site/tests/e2e/quality.spec.ts`, `site/lighthouserc.json`
