@@ -118,7 +118,7 @@ Expected: FAIL — `Cannot find module '../../src/config/site'`
 
 - [ ] **Step 3: Создать проект и реализовать конфиг**
 
-`npm create astro@latest` с пустым шаблоном, TypeScript strict, без Tailwind. Затем `src/config/site.ts` экспортирует три константы; `SITE_URL` читается из `import.meta.env.SITE_URL` с фолбэком на бесплатный домен Pages.
+Каркас создаётся **неинтерактивно** — `npm create astro@latest . -- --template minimal --no-install --no-git --typescript strict`; интерактивный запуск в субагенте повиснет на вопросах. Затем `src/config/site.ts` экспортирует три константы; `SITE_URL` читается из `import.meta.env.SITE_URL` с фолбэком на бесплатный домен Pages.
 
 - [ ] **Step 4: Запустить тест и убедиться, что проходит**
 
@@ -143,10 +143,12 @@ Expected: PASS — 3 теста
 
 `wrangler.jsonc` с `pages_build_output_dir: "dist"`; `deploy.yml` собирает проект и вызывает `wrangler pages deploy`.
 
-- [ ] **Step 7: Собрать и проверить, что сайт живой**
+- [ ] **Step 7: Собрать и проверить сборку**
 
-Run: `cd site && npm run build && npx wrangler pages deploy dist`
-Expected: сборка без ошибок; в выводе — URL вида `https://<проект>.pages.dev`
+Run: `cd site && npm run build`
+Expected: сборка без ошибок, в `dist/` появляется `index.html`
+
+**Деплой не выполняется.** `wrangler pages deploy` — публикация наружу, требует учётной записи Cloudflare. Файл workflow создаётся, запуск остаётся за заказчиком.
 
 - [ ] **Step 8: Коммит**
 
@@ -225,8 +227,9 @@ git commit -m "feat: двуязычность RU/EN с переключател�
 
 **Files:**
 - Create: `site/src/content/config.ts`
-- Create: `site/src/content/projects/*.json` (14 записей по схемам из Global Constraints)
-- Create: `site/src/content/cases/*.json` (4 записи)
+- Create: `site/src/content/projects/*.json` (18 записей: 4 флагмана + 14 в сетке)
+- Create: `site/src/content/cases/*.json` (7 записей: 4 флагмана + 3 приватных AI-проекта)
+- Create: `site/src/lib/content.ts`
 - Test: `site/tests/unit/content-schema.test.ts`
 
 **Interfaces:**
@@ -283,7 +286,7 @@ Expected: PASS — 4 теста
 
 - [ ] **Step 5: Заполнить контент**
 
-14 записей в `projects/`, 4 в `cases/`, все поля в обеих локалях. Источник — `PROJECTS.md`, раздел 7. Приватные проекты получают `visibility: 'private'` и не получают `repoUrl`.
+Источник — `PROJECTS.md`, раздел 7. Приватные проекты получают `visibility: 'private'` и не получают `repoUrl`; из них `MensChannels`, `GitDashBoard` и `hybrid-algo-trading` получают `caseSlug` (по решению о гибриде), остальные приватные — нет.
 
 - [ ] **Step 6: Проверить, что Astro принимает контент**
 
@@ -431,23 +434,24 @@ git commit -m "feat: секция «Как я строю» с конвейеро
 // site/tests/e2e/project-filter.spec.ts
 import { test, expect } from '@playwright/test'
 
-test('по умолчанию видны все проекты', async ({ page }) => {
+test('по умолчанию видны все карточки сетки — их четырнадцать', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('[data-project-card]:visible')).toHaveCount(12)
+  await expect(page.locator('[data-project-card]:visible')).toHaveCount(14)
 })
 
 test('фильтр по типу оставляет только совпавшие карточки', async ({ page }) => {
   await page.goto('/')
   await page.getByText('AI и LLM', { exact: true }).click()
-  await expect(page.locator('[data-project-card]:visible')).toHaveCount(3)
-  await expect(page.locator('[data-project-card]:visible[data-kind=Backend]')).toHaveCount(0)
+  await expect(page.locator('[data-project-card]:visible').first()).toBeVisible()
+  await expect(page.locator('[data-project-card]:visible:not([data-kind="AI"])')).toHaveCount(0)
 })
 
 test('сброс возвращает все карточки', async ({ page }) => {
   await page.goto('/')
+  const all = await page.locator('[data-project-card]').count()
   await page.getByText('AI и LLM', { exact: true }).click()
   await page.getByText('Все', { exact: true }).click()
-  await expect(page.locator('[data-project-card]:visible')).toHaveCount(12)
+  await expect(page.locator('[data-project-card]:visible')).toHaveCount(all)
 })
 ```
 
@@ -482,6 +486,7 @@ git commit -m "feat: сетка проектов и фильтр по типу �
 
 **Files:**
 - Create: `site/src/content/stack.json`
+- Create: `site/src/lib/stack.ts`
 - Create: `site/src/components/StackMatrix.astro`, `site/src/components/Contact.astro`
 - Test: `site/tests/unit/stack.test.ts`
 
@@ -568,11 +573,13 @@ describe('целостность кейсов', () => {
     }
   })
 
-  it('приватный проект без кейса не ведёт на страницу кейса', async () => {
+  it('карточка никогда не ведёт на несуществующий кейс', async () => {
     const projects = await getCollection('projects')
+    const cases = await getCollection('cases')
     for (const p of projects) {
-      if (p.data.visibility === 'private' && p.data.tier === 'grid') {
-        expect(p.data.caseSlug, `${p.data.slug} не должен ссылаться на кейс`).toBeUndefined()
+      if (p.data.caseSlug) {
+        expect(cases.find(c => c.data.slug === p.data.caseSlug),
+          `${p.data.slug} ссылается на несуществующий кейс`).toBeDefined()
       }
     }
   })
@@ -605,7 +612,10 @@ Expected: PASS — 3 теста
 // site/tests/e2e/case-pages.spec.ts
 import { test, expect } from '@playwright/test'
 
-const slugs = ['ai-card-generator', 'messengers2amo', 'gantt-ai-plan', 'vpn-app-design']
+const slugs = [
+  'ai-card-generator', 'messengers2amo', 'gantt-ai-plan', 'vpn-app-design',
+  'gitdashboard', 'hybrid-algo-trading', 'menschannels',
+]
 
 for (const slug of slugs) {
   test(`кейс ${slug} открывается на обеих локалях`, async ({ page }) => {
@@ -718,6 +728,7 @@ git commit -m "feat: генерация компактного индекса п
 - Create: `site/functions/api/ask.ts`
 - Create: `site/src/agent/prompt.ts`
 - Create: `site/tests/unit/ask.test.ts`
+- Modify: `site/wrangler.jsonc` — биндинги `AI` и `KV` (файл создан в задаче 1)
 
 **Interfaces:**
 - Consumes: `src/generated/agent-index.json` из задачи 9
@@ -865,7 +876,7 @@ git commit -m "feat: агент в интерфейсе с деградацие�
 
 **Files:**
 - Create: `site/tests/e2e/quality.spec.ts`, `site/lighthouserc.json`
-- Modify: `site/package.json` — скрипт `verify`
+- Modify: `site/package.json` — скрипт `verify` и devDependency `@lhci/cli` (без неё проверка Lighthouse не запустится)
 
 **Interfaces:**
 - Consumes: готовый сайт из задач 1–11
@@ -910,9 +921,11 @@ Expected: сначала возможны падения — это и есть 
 Run: `cd site && npm run verify`
 Expected: типы, unit-тесты, e2e-тесты и Lighthouse проходят; Lighthouse Performance ≥ 95 на главной для мобильного
 
-- [ ] **Step 5: Проверить вживую**
+- [ ] **Step 5: Проверить локально**
 
-Открыть бесплатный домен `*.pages.dev`, пройти по всем четырём кейсам, переключить язык, задать агенту вопрос про HMCP и вопрос не по теме.
+Пройти по всем семи кейсам на обеих локалях локально, переключить язык, задать агенту вопрос про MCP и вопрос не по теме.
+
+**Публикация и проверка на `*.pages.dev` остаются за заказчиком.** Деплой требует его учётной записи Cloudflare.
 
 - [ ] **Step 6: Коммит**
 
