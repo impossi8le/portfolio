@@ -28,7 +28,7 @@ import CaseMetrics from './CaseMetrics.astro'
 import type { Lang } from '../../i18n/routes'
 import { localizePath } from '../../i18n/routes'
 import { t } from '../../i18n/ui'
-import { SITE_NAME, SITE_LANG_DEFAULT, CONTACT_TELEGRAM_URL } from '../../config/site'
+import { SITE_NAME, CONTACT_TELEGRAM_URL } from '../../config/site'
 import { getCaseForProject, getCasesSorted, getNextCase } from '../../lib/cases'
 import type { ProjectKind } from '../../content/config'
 
@@ -55,14 +55,11 @@ const projectName = project.data[lang].name
 const number = String(entry.data.order).padStart(2, '0')
 
 /*
- * Вводная строка под заголовком. У кейса есть поле `outcome` — но оно одно на
- * запись и написано по-русски; показать его на `/en/` значит вывести русский
- * текст на английской странице. Поэтому на русской странице берётся `outcome`
- * (это ровно проза макета), а на английской — локализованная строка проекта,
- * единственный короткий английский текст о том же. Расхождение источников —
- * следствие схемы, где `outcome` не размножен по локалям; см. отчёт.
+ * Вводная строка под заголовком — `outcome` из тела кейса. Поле локализовано
+ * (живёт в `ru`/`en`), поэтому одна и та же строка раздела обслуживает обе
+ * страницы и на `/en/` не может оказаться русский текст.
  */
-const lede = lang === SITE_LANG_DEFAULT ? entry.data.outcome : project.data.en.problem
+const lede = body.outcome
 
 // Подпись типа проекта переиспользует ключи фильтра сетки: те же ярлыки типов,
 // второго набора не заводим.
@@ -74,12 +71,6 @@ const KIND_KEY: Record<ProjectKind, string> = {
   Infra: 'projects.filter.infra',
   Docs: 'projects.filter.docs',
 }
-
-// Узлы «что под капотом» — из строки стека, разбитой по разделителю «·».
-const stackNodes = body.stack
-  .split('·')
-  .map((node) => node.trim())
-  .filter((node) => node.length > 0)
 
 // Переход к следующему кейсу: порядок — из общего отсортированного списка, имя
 // следующего проекта — из коллекции проектов (кейс имени не хранит).
@@ -143,8 +134,26 @@ const nextName =
 				<p class="sec-num">{t(lang, 'case.sec.under.label')}</p>
 				<h2>{t(lang, 'case.sec.under.title')}</h2>
 			</div>
-			<div class="arch">
-				{stackNodes.map((node) => <div class="box">{node}</div>)}
+			<div class="arch" data-arch>
+				{
+					body.architecture.map((layer, index) => (
+						<Fragment>
+							{index > 0 && <p class="vline" aria-hidden="true">↓</p>}
+							<div class="layer" data-arch-layer>
+								<p class="layer-label">{layer.label}</p>
+								<div class="boxes">
+									{layer.boxes.map((box) => (
+										<div class:list={['box', box.highlight === true && 'hi']}>
+											{box.title}
+											{box.note !== undefined && <small>{box.note}</small>}
+										</div>
+									))}
+								</div>
+							</div>
+						</Fragment>
+					))
+				}
+				{body.architectureCaption !== undefined && <p class="arch-cap">{body.architectureCaption}</p>}
 			</div>
 		</section>
 
@@ -292,18 +301,47 @@ const nextName =
 		color: var(--muted);
 	}
 
-	/* Узлы «что под капотом»: плоская схема из строки стека (см. комментарий
-	   во фронтматтере). Две колонки на широком экране, одна на узком. */
+	/* Схема «что под капотом»: слои сверху вниз, между слоями — стрелка. Слои
+	   приходят данными кейса (`architecture`), поэтому схема не выдумывается
+	   на месте и у тонкой записи честно один слой. */
 	.arch {
 		margin-top: 26px;
 		border: 1px solid var(--line);
 		background: var(--surface);
 		border-radius: 11px;
 		padding: 28px;
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-		gap: 10px;
 		overflow-x: auto;
+	}
+
+	.layer {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		align-items: center;
+	}
+
+	/* Подпись слоя — тот же мелкий моноширинный надзаголовок, что и у секций. */
+	.layer-label {
+		font-family: var(--font-mono);
+		font-size: var(--fs-eyebrow);
+		color: var(--muted);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		font-weight: 600;
+	}
+
+	.boxes {
+		display: flex;
+		gap: 10px;
+		justify-content: center;
+		flex-wrap: wrap;
+	}
+
+	.vline {
+		text-align: center;
+		color: var(--line);
+		font-size: var(--fs-case-arrow);
+		margin: 6px 0;
 	}
 
 	.box {
@@ -312,6 +350,28 @@ const nextName =
 		border-radius: 8px;
 		padding: 11px 16px;
 		font-size: var(--fs-case-box);
+		text-align: center;
+	}
+
+	.box small {
+		display: block;
+		color: var(--muted);
+		font-size: var(--fs-case-box-sub);
+		margin-top: 2px;
+	}
+
+	/* Ведущий узел схемы — акцентная рамка, как в макете. */
+	.box.hi {
+		border-color: var(--accent);
+		border-width: 1.5px;
+	}
+
+	.arch-cap {
+		margin-top: 18px;
+		padding-top: 16px;
+		border-top: 1px solid var(--line);
+		font-size: var(--fs-case-box);
+		color: var(--muted);
 		text-align: center;
 	}
 
@@ -361,10 +421,6 @@ const nextName =
 
 		section {
 			padding: 40px 0;
-		}
-
-		.arch {
-			grid-template-columns: 1fr;
 		}
 	}
 </style>

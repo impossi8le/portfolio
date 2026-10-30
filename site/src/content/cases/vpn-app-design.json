@@ -2,8 +2,14 @@
   "slug": "vpn-app-design",
   "projectSlug": "vpn-app-design",
   "order": 4,
-  "outcome": "Инженерная спецификация VPN-клиента, которая нашла реальный дефект до релиза: зелёный статус выводится из состояния туннеля, а не из системного флага.",
   "ru": {
+    "outcome": "Инженерная спецификация VPN-клиента, которая нашла реальный дефект до релиза: зелёный статус выводится из состояния туннеля, а не из системного флага.",
+    "architecture": [
+      { "label": "Клиент", "boxes": [{ "title": "Kotlin", "note": "приложение" }, { "title": "Gradle", "note": "сборка; выравнивание LOAD-сегментов 16 КБ под NDK 27" }] },
+      { "label": "VPN-ядро", "boxes": [{ "title": "OpenVPN 3", "note": "протокол" }, { "title": "TunnelKit", "note": "туннель" }] },
+      { "label": "Выпуск и обновление", "boxes": [{ "title": "min-supported.txt", "note": "ниже версии — принудительное обновление" }, { "title": "Подпись релиза", "note": "ключ вне репозитория" }] }
+    ],
+    "architectureCaption": "Спецификация: у каждого факта владелец и поправка с датой · инвариант «зелёный статус — из состояния туннеля» поймал реальный дефект до релиза",
     "role": "Автор спецификации — инженерная документация как продукт",
     "stack": "Kotlin · OpenVPN 3 · TunnelKit · Gradle",
     "status": "спецификация, репозиторий открыт",
@@ -69,6 +75,13 @@
     "conclusion": "Редкий навык здесь не в Kotlin, а в том, что спецификация нашла реальный дефект до пользователя. Документация как система с владельцами фактов — это уровень, с которым обычно встречаются у staff-инженеров."
   },
   "en": {
+    "outcome": "An engineering specification for a VPN client that found a real defect before release: the green status is derived from the tunnel's state, not from a system flag.",
+    "architecture": [
+      { "label": "Client", "boxes": [{ "title": "Kotlin", "note": "the app" }, { "title": "Gradle", "note": "build; 16 KB LOAD segment alignment for NDK 27" }] },
+      { "label": "VPN core", "boxes": [{ "title": "OpenVPN 3", "note": "protocol" }, { "title": "TunnelKit", "note": "tunnel" }] },
+      { "label": "Release and update", "boxes": [{ "title": "min-supported.txt", "note": "below this version the client must update" }, { "title": "Release signing", "note": "key moved out of the repository" }] }
+    ],
+    "architectureCaption": "The specification: every fact has an owner and a dated amendment · the invariant 'green status comes from the tunnel state' found a real defect before release",
     "role": "Author of the spec — engineering documentation as a product",
     "stack": "Kotlin · OpenVPN 3 · TunnelKit · Gradle",
     "status": "specification, repository open",

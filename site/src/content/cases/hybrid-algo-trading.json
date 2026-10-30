@@ -2,8 +2,13 @@
   "slug": "hybrid-algo-trading",
   "projectSlug": "hybrid-algo-trading",
   "order": 7,
-  "outcome": "Гибридная крипто-торговля, где медленный LLM даёт контекст, а быстрый CatBoost на GPU исполняет реакцию: медленное мышление плюс быстрая реакция.",
   "ru": {
+    "outcome": "Гибридная крипто-торговля, где медленный LLM даёт контекст, а быстрый CatBoost на GPU исполняет реакцию: медленное мышление плюс быстрая реакция.",
+    "architecture": [
+      { "label": "Медленный контур", "boxes": [{ "title": "LLM", "note": "формирует контекст рынка" }, { "title": "Признак для быстрой модели", "note": "контекст как вход, а не как команда" }] },
+      { "label": "Быстрый контур", "boxes": [{ "title": "CatBoost на GPU", "note": "инференс реакции", "highlight": true }] }
+    ],
+    "architectureCaption": "Контуры не блокируют друг друга: горячий путь не ждёт медленный · README недоступен, архитектура восстановлена по описанию репозитория",
     "role": "Архитектура и research — код репозитория закрыт",
     "stack": "Python · LLM · CatBoost на GPU",
     "status": "приватный репозиторий, кейс с описанием архитектуры",
@@ -54,6 +59,12 @@
     "conclusion": "Самая интересная архитектурная идея портфеля: разделить мышление и реакцию по скоростям, а не пытаться ускорить одну модель или упростить контекст. Код закрыт, поэтому кейс остаётся описанием архитектуры."
   },
   "en": {
+    "outcome": "Hybrid crypto trading where a slow LLM supplies context and a fast GPU CatBoost executes the reaction: slow thinking plus fast reaction.",
+    "architecture": [
+      { "label": "Slow loop", "boxes": [{ "title": "LLM", "note": "builds market context" }, { "title": "Feature for the fast model", "note": "context as input, not as an instruction" }] },
+      { "label": "Fast loop", "boxes": [{ "title": "GPU CatBoost", "note": "inference for the reaction", "highlight": true }] }
+    ],
+    "architectureCaption": "The loops do not block each other: the hot path does not wait for the slow one · the README is unavailable, so the architecture is reconstructed from the repository description",
     "role": "Architecture and research — repository code is closed",
     "stack": "Python · LLM · CatBoost on GPU",
     "status": "private repository, a case describing the architecture",

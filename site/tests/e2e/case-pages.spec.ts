@@ -13,6 +13,13 @@ for (const slug of slugs) {
       expect(res!.status()).toBe(200)
       await expect(page.locator('h1')).not.toBeEmpty()
       await expect(page.locator('[data-hard-part]')).not.toHaveCount(0)
+      // Схема архитектуры — не украшение: у каждого кейса обязан быть хотя бы
+      // один слой, иначе раздел «Что под капотом» молча выродится в заголовок.
+      await expect(page.locator('[data-arch-layer]')).not.toHaveCount(0)
+      // Вводная строка локализована: на `/en/` в ней не должно быть кириллицы.
+      if (prefix === '/en/') {
+        await expect(page.locator('p.result')).not.toContainText(/[А-Яа-яЁё]/)
+      }
     }
   })
 }

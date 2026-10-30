@@ -2,8 +2,15 @@
   "slug": "messengers2amo",
   "projectSlug": "messengers2amo",
   "order": 2,
-  "outcome": "Self-hosted шлюз мессенджеров для amoCRM: менеджеры остаются в штатных чатах CRM, сообщения не теряются, а обработка держится под контролем.",
   "ru": {
+    "outcome": "Self-hosted шлюз мессенджеров для amoCRM: менеджеры остаются в штатных чатах CRM, сообщения не теряются, а обработка держится под контролем.",
+    "architecture": [
+      { "label": "Интеграция", "boxes": [{ "title": "Мессенджеры", "note": "входящие сообщения" }, { "title": "amoCRM", "note": "штатные чаты менеджеров" }] },
+      { "label": "Приложение", "boxes": [{ "title": "Fastify", "note": "REST и вебхуки", "highlight": true }, { "title": "Очереди inbox / outbox", "note": "дедупликация и идемпотентные команды" }] },
+      { "label": "Данные", "boxes": [{ "title": "PostgreSQL", "note": "состояние диалогов" }, { "title": "SQLite", "note": "локальный демо-стенд" }] },
+      { "label": "Наблюдаемость", "boxes": [{ "title": "health / readiness и метрики", "note": "закрыты за авторизацией" }, { "title": "Grafana и алерты", "note": "видно, где застряло сообщение" }, { "title": "Бэкап и репетиция восстановления", "note": "проверено на практике" }] }
+    ],
+    "architectureCaption": "Режимы отправки off / pilot / all · статус unknown не считается неуспехом",
     "role": "Полный цикл — архитектура, backend, frontend, документация",
     "stack": "Node.js · Fastify · PostgreSQL · React · Docker",
     "status": "публичный снимок на 29.10.2026",
@@ -73,6 +80,14 @@
     "conclusion": "Продакшн-инженерия здесь видна не в списке технологий, а в мелочах: идемпотентность, постепенное включение, честная обработка неопределённости и умение показать проект человеку, который его не писал."
   },
   "en": {
+    "outcome": "A self-hosted messaging gateway for amoCRM: managers stay in the CRM's own chats, messages are not lost, and processing stays under control.",
+    "architecture": [
+      { "label": "Integration", "boxes": [{ "title": "Messengers", "note": "incoming messages" }, { "title": "amoCRM", "note": "managers' own CRM chats" }] },
+      { "label": "Application", "boxes": [{ "title": "Fastify", "note": "REST and webhooks", "highlight": true }, { "title": "inbox / outbox queues", "note": "deduplication and idempotent commands" }] },
+      { "label": "Data", "boxes": [{ "title": "PostgreSQL", "note": "conversation state" }, { "title": "SQLite", "note": "local demo stand" }] },
+      { "label": "Observability", "boxes": [{ "title": "health / readiness and metrics", "note": "behind authorisation" }, { "title": "Grafana and alerts", "note": "you can see where a message stalled" }, { "title": "Backup and restore rehearsal", "note": "exercised, not assumed" }] }
+    ],
+    "architectureCaption": "Sending modes off / pilot / all · the unknown status is not treated as a failure",
     "role": "End to end — architecture, backend, frontend, documentation",
     "stack": "Node.js · Fastify · PostgreSQL · React · Docker",
     "status": "public snapshot as of 2026-10-29",

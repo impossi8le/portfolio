@@ -2,8 +2,15 @@
   "slug": "gantt-ai-plan",
   "projectSlug": "gantt-ai-plan",
   "order": 3,
-  "outcome": "Планировщик, который правится на естественном русском языке, но пересчитывает даты детерминированным ядром — LLM не имеет свободы воли.",
   "ru": {
+    "outcome": "Планировщик, который правится на естественном русском языке, но пересчитывает даты детерминированным ядром — LLM не имеет свободы воли.",
+    "architecture": [
+      { "label": "Интерфейс", "boxes": [{ "title": "React", "note": "план и правки" }, { "title": "SSE-канал", "note": "стриминговая наррация" }] },
+      { "label": "API и ассистент", "boxes": [{ "title": "FastAPI", "note": "API и SSE" }, { "title": "LiteLLM", "note": "доступ к моделям" }, { "title": "MCP-инструменты (whitelist)", "note": "LLM не видит сырых данных" }, { "title": "policy.py", "note": "опасные операции — на подтверждение" }] },
+      { "label": "Ядро", "boxes": [{ "title": "Scheduler-ядро", "note": "forward/backward pass, критический путь, детект циклов", "highlight": true }, { "title": "Снапшоты версий", "note": "undo, до 20 версий" }] },
+      { "label": "Ввод", "boxes": [{ "title": "openpyxl", "note": "импорт Excel: только значения" }] }
+    ],
+    "architectureCaption": "Правка проходит через ядро: одинаковый план и действие дают одинаковый результат · SSE через fetch + ReadableStream, потому что EventSource не умеет POST",
     "role": "Полный цикл — scheduler-ядро, backend, frontend, деплой",
     "stack": "FastAPI · MCP · LiteLLM · React · Docker",
     "status": "рабочий, демо без LLM-ключа",
@@ -74,6 +81,14 @@
     "conclusion": "Проект показывает, как выглядит AI-native по существу: LLM здесь не хозяин, а ограниченный инструмент над детерминированным ядром, и каждое деструктивное действие проходит через подтверждение."
   },
   "en": {
+    "outcome": "A planner you edit in plain natural language that recalculates dates in a deterministic core — the LLM has no freedom of choice.",
+    "architecture": [
+      { "label": "Interface", "boxes": [{ "title": "React", "note": "the plan and edits" }, { "title": "SSE channel", "note": "streamed narration" }] },
+      { "label": "API and assistant", "boxes": [{ "title": "FastAPI", "note": "API and SSE" }, { "title": "LiteLLM", "note": "model access" }, { "title": "MCP tools (whitelist)", "note": "the LLM never sees raw data" }, { "title": "policy.py", "note": "destructive actions go to confirmation" }] },
+      { "label": "Core", "boxes": [{ "title": "Scheduler core", "note": "forward/backward pass, critical path, cycle detection", "highlight": true }, { "title": "Version snapshots", "note": "undo, up to 20 versions" }] },
+      { "label": "Input", "boxes": [{ "title": "openpyxl", "note": "Excel import: values only" }] }
+    ],
+    "architectureCaption": "Every edit goes through the core: the same plan and the same action give the same result · SSE over fetch + ReadableStream, because EventSource cannot POST",
     "role": "End to end — scheduler core, backend, frontend, deployment",
     "stack": "FastAPI · MCP · LiteLLM · React · Docker",
     "status": "live, demo runs without an LLM key",

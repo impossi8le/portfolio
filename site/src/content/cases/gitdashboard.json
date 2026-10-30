@@ -2,8 +2,12 @@
   "slug": "gitdashboard",
   "projectSlug": "gitdashboard",
   "order": 6,
-  "outcome": "AI-управление задачами, где задача в трекере не теряет контекст: векторная база помнит, почему так решили, что уже пробовали и какие файлы затронуты.",
   "ru": {
+    "outcome": "AI-управление задачами, где задача в трекере не теряет контекст: векторная база помнит, почему так решили, что уже пробовали и какие файлы затронуты.",
+    "architecture": [
+      { "label": "Контекстный слой", "boxes": [{ "title": "Python-сервис", "note": "backend управления задачами", "highlight": true }, { "title": "LLM", "note": "формирует и использует контекст" }, { "title": "Векторная база", "note": "поиск релевантного прошлого по смыслу" }, { "title": "Трекер задач", "note": "подзадачи несут свой срез контекста" }] }
+    ],
+    "architectureCaption": "Кейс описывает контекстный слой, а не развёрнутую топологию: код репозитория закрыт, детали развёртывания не заявлены",
     "role": "Архитектура и backend — код репозитория закрыт",
     "stack": "Python · LLM · векторная база контекста",
     "status": "приватный репозиторий, кейс с описанием архитектуры",
@@ -54,6 +58,11 @@
     "conclusion": "Идея здесь одна: ассистент полезен ровно настолько, насколько полон контекст задачи. Векторная база — способ этот контекст не потерять. Код репозитория закрыт, поэтому кейс описывает архитектуру, а не выдержки из файлов."
   },
   "en": {
+    "outcome": "AI task management where a tracker task never loses its context: a vector store remembers why a decision was made, what was already tried and which files were touched.",
+    "architecture": [
+      { "label": "Context layer", "boxes": [{ "title": "Python service", "note": "task-management backend", "highlight": true }, { "title": "LLM", "note": "builds and uses the context" }, { "title": "Vector store", "note": "finds relevant past by meaning" }, { "title": "Task tracker", "note": "each subtask carries its own slice" }] }
+    ],
+    "architectureCaption": "The case describes the context layer, not a deployed topology: the repository is closed and deployment details are not claimed",
     "role": "Architecture and backend — repository code is closed",
     "stack": "Python · LLM · vector context store",
     "status": "private repository, a case describing the architecture",

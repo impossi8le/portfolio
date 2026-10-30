@@ -70,6 +70,8 @@
   --fs-case-meta-value: 14.5px;
   --fs-case-box: 13.5px;
   --fs-case-box-sub: 11px;
+  /* стрелка между слоями схемы архитектуры */
+  --fs-case-arrow: 15px;
   --fs-case-metric: 38px;
   --fs-case-metric-label: 13px;
   --fs-case-pull: 18px;

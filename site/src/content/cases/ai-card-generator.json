@@ -2,8 +2,15 @@
   "slug": "ai-card-generator",
   "projectSlug": "ai-card-generator",
   "order": 1,
-  "outcome": "BI-платформа для селлеров Wildberries и Ozon: генерация карточек, аналитика конкурентов, P&L и A/B-тесты, которые показывают эффект отдельно от роста рынка.",
   "ru": {
+    "outcome": "BI-платформа для селлеров Wildberries и Ozon: генерация карточек, аналитика конкурентов, P&L и A/B-тесты, которые показывают эффект отдельно от роста рынка.",
+    "architecture": [
+      { "label": "Интерфейс", "boxes": [{ "title": "React 18 + PWA", "note": "интерфейс селлера" }, { "title": "Nginx", "note": "вход и статика" }] },
+      { "label": "Приложение", "boxes": [{ "title": "FastAPI", "note": "API, async SQLAlchemy", "highlight": true }, { "title": "Celery + Beat", "note": "долгие задачи" }] },
+      { "label": "Хранилище", "boxes": [{ "title": "PostgreSQL 16", "note": "данные и реестр моделей" }, { "title": "Redis", "note": "очереди и кэш" }, { "title": "MinIO", "note": "S3: фото и файлы" }] },
+      { "label": "Модели", "boxes": [{ "title": "RouterAI · OpenRouter", "note": "роутинг моделей" }, { "title": "Gemini · Groq", "note": "быстрые проходы" }, { "title": "Kandinsky", "note": "изображения" }] }
+    ],
+    "architectureCaption": "Alembic-миграции · structlog с request_id через contextvars · Sentry · алерты в Telegram",
     "role": "Полный цикл — архитектура, backend, frontend, деплой",
     "stack": "FastAPI · Celery · PostgreSQL · React · Docker",
     "status": "рабочий, 8 сервисов",
@@ -75,6 +82,14 @@
     "conclusion": "Главный результат не в цифрах, а в том, что платформа переживает смену LLM-провайдера без релиза — и не советует селлеру то, что не работает."
   },
   "en": {
+    "outcome": "A BI platform for Wildberries and Ozon sellers: card copy generation, competitor analytics, P&L and A/B tests that separate the effect of an edit from the category growth.",
+    "architecture": [
+      { "label": "Interface", "boxes": [{ "title": "React 18 + PWA", "note": "seller interface" }, { "title": "Nginx", "note": "entry and static" }] },
+      { "label": "Application", "boxes": [{ "title": "FastAPI", "note": "API, async SQLAlchemy", "highlight": true }, { "title": "Celery + Beat", "note": "long-running jobs" }] },
+      { "label": "Storage", "boxes": [{ "title": "PostgreSQL 16", "note": "data and model registry" }, { "title": "Redis", "note": "queues and cache" }, { "title": "MinIO", "note": "S3: photos and files" }] },
+      { "label": "Models", "boxes": [{ "title": "RouterAI · OpenRouter", "note": "model routing" }, { "title": "Gemini · Groq", "note": "fast passes" }, { "title": "Kandinsky", "note": "images" }] }
+    ],
+    "architectureCaption": "Alembic migrations · structlog with request_id through contextvars · Sentry · alerts to Telegram",
     "role": "End to end — architecture, backend, frontend, deployment",
     "stack": "FastAPI · Celery · PostgreSQL · React · Docker",
     "status": "live, 8 services",

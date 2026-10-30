@@ -93,12 +93,39 @@ export const hardPartSchema = z.object({
   body: z.string().trim().min(1),
 })
 
+/** Узел схемы архитектуры: компонент и необязательная подпись под ним. */
+export const architectureBoxSchema = z.object({
+  /** Что за компонент — имя технологии или узла. */
+  title: z.string().trim().min(1),
+  /** Пояснение под именем; в макете есть у части узлов. */
+  note: z.string().trim().min(1).optional(),
+  /** Ведущий узел схемы: в макете такой один, ради него узел и выделяется. */
+  highlight: z.boolean().optional(),
+})
+
+/**
+ * Слой схемы архитектуры: подпись слоя (его роль) и упорядоченный ряд узлов.
+ * Порядок слоёв — порядок отрисовки сверху вниз.
+ */
+export const architectureLayerSchema = z.object({
+  /** Роль слоя: «Интерфейс», «Хранилище» и т. п. */
+  label: z.string().trim().min(1),
+  /** Узлы слоя; пустой слой не принимается — он ничего не значит. */
+  boxes: z.array(architectureBoxSchema).min(1),
+})
+
 /**
  * Тело кейса для одной локали — повторяет структуру утверждённого макета:
  * проблема → ограничения → решения → что под капотом → что было трудно →
  * результат. Каждый раздел обязан быть непустым.
  */
 export const caseBodySchema = z.object({
+  /**
+   * Одна строка результата под заголовком. Живёт в теле, а не в записи: это
+   * проза, и на английской странице обязана быть английская строка, а не
+   * русская. Один `outcome` на запись означал бы русский текст на `/en/`.
+   */
+  outcome: z.string().trim().min(1),
   /** Роль автора в проекте. */
   role: z.string().trim().min(1),
   /** Стек одной строкой, как в шапке кейса. */
@@ -111,6 +138,10 @@ export const caseBodySchema = z.object({
   constraints: z.array(z.string().trim().min(1)).min(1),
   /** 3–5 развилок; минимум одна требуется схемой. */
   decisions: z.array(decisionSchema).min(1),
+  /** Схема раздела «Что под капотом»: минимум один слой. */
+  architecture: z.array(architectureLayerSchema).min(1),
+  /** Подпись под схемой (технологии сопровождения); необязательна. */
+  architectureCaption: z.string().trim().min(1).optional(),
   /** Реальные баги и находки; минимум одна требуется схемой. */
   hardParts: z.array(hardPartSchema).min(1),
   /** Цифры раздела «Результат». */
@@ -127,8 +158,6 @@ export const caseSchema = z.object({
   projectSlug: z.string().trim().min(1),
   /** Номер кейса в шапке; уникальность проверяется в задачах потребителей. */
   order: z.number().int().nonnegative(),
-  /** Одна строка результата под заголовком. */
-  outcome: z.string().trim().min(1),
   ru: caseBodySchema,
   en: caseBodySchema,
 })

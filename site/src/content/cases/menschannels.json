@@ -2,8 +2,15 @@
   "slug": "menschannels",
   "projectSlug": "menschannels",
   "order": 5,
-  "outcome": "Автономная сеть Telegram-каналов: сбор материалов, генерация, публикация и продажа привата идут без человека, при нулевой стоимости LLM.",
   "ru": {
+    "outcome": "Автономная сеть Telegram-каналов: сбор материалов, генерация, публикация и продажа привата идут без человека, при нулевой стоимости LLM.",
+    "architecture": [
+      { "label": "Сбор", "boxes": [{ "title": "Telethon", "note": "сбор материалов" }] },
+      { "label": "Генерация", "boxes": [{ "title": "Каскад провайдеров", "note": "Gemini → Groq → Cerebras → OpenRouter, failover по лимитам", "highlight": true }, { "title": "Контент-план", "note": "по research-документу, ER 6,69 %" }] },
+      { "label": "Публикация", "boxes": [{ "title": "Telethon", "note": "постинг в каналы" }, { "title": "systemd", "note": "один процесс на всю сеть, long polling" }] },
+      { "label": "Монетизация", "boxes": [{ "title": "ЮKassa", "note": "продажа привата" }, { "title": "MySQL", "note": "состояние, мульти-тенантность" }] }
+    ],
+    "architectureCaption": "Мульти-тенантность с первого дня: один процесс обслуживает все каналы · long polling вместо webhook — публичный адрес не нужен",
     "role": "Полный цикл — архитектура, сборщики, генерация, продажа привата",
     "stack": "Python · Telethon · MySQL · systemd · ЮKassa",
     "status": "работающая сеть на VPS, long polling",
@@ -59,6 +66,14 @@
     "conclusion": "Проект показывает автономную систему, которая работает без человека: сбор, генерация и продажа привата в одном процессе, стоимость LLM — ноль рублей, а решения по контенту опираются на измеренный ER."
   },
   "en": {
+    "outcome": "An autonomous network of Telegram channels: sourcing, generation, publishing and selling private access run without a human, at zero LLM cost.",
+    "architecture": [
+      { "label": "Sourcing", "boxes": [{ "title": "Telethon", "note": "collecting material" }] },
+      { "label": "Generation", "boxes": [{ "title": "Provider cascade", "note": "Gemini → Groq → Cerebras → OpenRouter, failover on limits", "highlight": true }, { "title": "Content plan", "note": "from the research doc, 6.69% ER" }] },
+      { "label": "Publishing", "boxes": [{ "title": "Telethon", "note": "posting to channels" }, { "title": "systemd", "note": "one process for the whole network, long polling" }] },
+      { "label": "Monetisation", "boxes": [{ "title": "YuKassa", "note": "selling private access" }, { "title": "MySQL", "note": "state, multi-tenancy" }] }
+    ],
+    "architectureCaption": "Multi-tenancy from day one: one process serves every channel · long polling instead of a webhook — no public address needed",
     "role": "End to end — architecture, collectors, generation, paid-private sales",
     "stack": "Python · Telethon · MySQL · systemd · YooKassa",
     "status": "a running network on a VPS, long polling",
