@@ -54,7 +54,16 @@ const cards = await Promise.all(
          английским на русской странице. */
       kind: t(lang, `cases.kind.${project.data.kind.toLowerCase()}`),
       name: project.data[lang].name,
-      caseBody: entry.data[lang],
+      outcome: entry.data[lang].outcome,
+      /*
+       * Не больше трёх метрик: в макете у карточки их три, а четвёртая
+       * переносилась бы на вторую строку и росла бы только эта карточка —
+       * сетка 2×2 переставала бы быть ровной. Берём первые три в порядке
+       * записи, а не три крупнейшие: иначе тизер выглядел бы иначе, чем кейс,
+       * который читатель откроет следом. Полный набор остаётся на странице
+       * кейса; если метрик три или меньше — выводим сколько есть.
+       */
+      metrics: entry.data[lang].metrics.slice(0, 3),
     }
   }),
 )
@@ -76,9 +85,9 @@ const cards = await Promise.all(
 							<span class="case-kind">{card.kind}</span>
 						</div>
 						<h3>{card.name}</h3>
-						<p>{card.caseBody.outcome}</p>
+						<p>{card.outcome}</p>
 						<div class="case-metrics">
-							{card.caseBody.metrics.map((metric) => (
+							{card.metrics.map((metric) => (
 								<div>
 									<b>{metric.value}</b>
 									<span>{metric.label}</span>
