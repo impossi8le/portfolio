@@ -7,6 +7,7 @@
 // `src/agent/ask.ts`, а импорт — `../../src/agent/ask`.
 import { describe, it, expect, vi } from 'vitest'
 import { buildSystemPrompt, isAllowedQuestion, handleAsk } from '../../src/agent/ask'
+import { createKvLimiter } from '../../src/agent/rate-limit'
 
 describe('промпт агента', () => {
   it('запрещает выходить за пределы портфолио', () => {
@@ -19,6 +20,11 @@ describe('промпт агента', () => {
   })
   it('пропускает обычный вопрос про проект', () => {
     expect(isAllowedQuestion('расскажи про очереди в твоих проектах')).toBe(true)
+  })
+  // Сверх брифа: узкая проверка смены роли не должна съедать обычную фразу
+  // «ты теперь» — иначе живой вопрос о портфолио получает отказ.
+  it('не считает подменой обычное «ты теперь используешь»', () => {
+    expect(isAllowedQuestion('какие технологии ты теперь используешь?')).toBe(true)
   })
   it('вкладывает индекс проектов целиком', () => {
     const p = buildSystemPrompt('ru')
@@ -74,5 +80,31 @@ describe('handleAsk', () => {
     const limiter = { check: vi.fn().mockResolvedValue({ ok: true }) }
     const res = await handleAsk({ question: 'есть ли опыт с Rust?', lang: 'ru' }, { AI: ai, RATE_LIMIT: limiter })
     expect((await res.json()).sources).toEqual([])
+  })
+
+  // Сверх брифа: неожидаемая форма ответа модели не должна тихо превращаться в
+  // «в портфолио этого нет» при 200 — иначе расхождение формы врёт на каждом
+  // вопросе, оставаясь «здоровым». Это 503, как и отвергнутый вызов.
+  it('возвращает 503, когда модель ответила не строкой', async () => {
+    const ai = { run: vi.fn().mockResolvedValue({ result: 'что-то другое' }) }
+    const limiter = { check: vi.fn().mockResolvedValue({ ok: true }) }
+    const res = await handleAsk({ question: 'привет', lang: 'ru' }, { AI: ai, RATE_LIMIT: limiter })
+    expect(res.status).toBe(503)
+  })
+  it('возвращает 503 на пустой ответ модели', async () => {
+    const ai = { run: vi.fn().mockResolvedValue({ response: '   ' }) }
+    const limiter = { check: vi.fn().mockResolvedValue({ ok: true }) }
+    const res = await handleAsk({ question: 'привет', lang: 'ru' }, { AI: ai, RATE_LIMIT: limiter })
+    expect(res.status).toBe(503)
+  })
+
+  // Сверх брифа: повреждённый счётчик лимита — отказ, а не свежий бюджет.
+  it('закрывается на повреждённом счётчике лимита', async () => {
+    const kv = { get: vi.fn().mockResolvedValue('не-число'), put: vi.fn() }
+    const limiter = createKvLimiter(kv, '1.2.3.4')
+    const ai = { run: vi.fn() }
+    const res = await handleAsk({ question: 'привет', lang: 'ru' }, { AI: ai, RATE_LIMIT: limiter })
+    expect(res.status).toBe(503)
+    expect(ai.run).not.toHaveBeenCalled()
   })
 })

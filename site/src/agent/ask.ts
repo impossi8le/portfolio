@@ -20,7 +20,6 @@ import {
   MODEL,
   buildSystemPrompt,
   isAllowedQuestion,
-  noDataAnswer,
   refusalAnswer,
 } from './prompt'
 import type { RateLimiter } from './rate-limit'
@@ -72,7 +71,7 @@ const MAX_SOURCES = 3
 /** Слова вопроса, слишком общие для отбора источников. */
 const STOP_WORDS = new Set([
   'есть', 'опыт', 'опыта', 'какие', 'какой', 'какая', 'что', 'чем', 'про', 'для',
-  'твоих', 'твоих', 'моих', 'меня', 'тебя', 'скажи', 'расскажи', 'можно',
+  'твоих', 'моих', 'меня', 'тебя', 'скажи', 'расскажи', 'можно',
   'have', 'your', 'with', 'what', 'that', 'this', 'does', 'experience',
 ])
 
@@ -167,6 +166,14 @@ export async function handleAsk(input: unknown, bindings: AgentBindings): Promis
   }
 
   // 4. Модель — единственная ветка, которая тратит бюджет.
+  //
+  // Нечитаемый ответ — это 503, а не «в портфолио этого нет». Если форма ответа
+  // разойдётся с ожидаемой (`{ result }` вместо `{ response }`, разрешившийся
+  // payload с ошибкой, пустая строка), прежний фолбэк отвечал бы «не в
+  // портфолио» на КАЖДЫЙ вопрос, оставаясь при этом 200. Это худший отказ для
+  // этой функции: она не ломается, а врёт. Поэтому не-строка и пустая строка
+  // уходят в ту же ветку, что и отвергнутый вызов.
+  let text: string
   try {
     const out = await bindings.AI.run(MODEL, {
       messages: [
@@ -175,10 +182,13 @@ export async function handleAsk(input: unknown, bindings: AgentBindings): Promis
       ],
       max_tokens: 512,
     })
-    const answer = typeof out?.response === 'string' ? out.response.trim() : ''
-    const text = answer.length > 0 ? answer : noDataAnswer(lang)
-    return json(200, { answer: text, sources: selectSources(question, text) })
+    if (typeof out?.response !== 'string' || out.response.trim().length === 0) {
+      return json(503, { error: 'Агент временно недоступен. Попробуйте позже.' })
+    }
+    text = out.response.trim()
   } catch {
     return json(503, { error: 'Агент временно недоступен. Попробуйте позже.' })
   }
+
+  return json(200, { answer: text, sources: selectSources(question, text) })
 }
