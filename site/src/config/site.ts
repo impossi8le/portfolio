@@ -29,13 +29,13 @@ export const SITE_NAME: string = 'Daniil · impossi8le'
 /** Локаль по умолчанию: корень сайта — русская версия, английская живёт в `/en/`. */
 export const SITE_LANG_DEFAULT = 'ru'
 
+/** Профиль GitHub владельца — для героя и блока контактов. */
+export const SITE_GITHUB_URL: string = 'https://github.com/impossi8le'
+
 /*
  * ЗАГЛУШКИ — заменить до публикации: реальных значений владелец ещё не дал,
  * никого из них нельзя выпускать наружу в текущем виде.
  */
-/** Профиль GitHub для героя и блока контактов. */
-export const SITE_GITHUB_URL: string = 'https://github.com/CHANGE_ME'
-
 /** Ссылка на Telegram для блока контактов и футера. */
 export const CONTACT_TELEGRAM_URL: string = 'https://t.me/CHANGE_ME'
 
