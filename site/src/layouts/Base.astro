@@ -41,14 +41,23 @@ const hreflangLangs = [SITE_LANG_DEFAULT, otherLang(SITE_LANG_DEFAULT)] as const
 const emailHref = `mailto:${CONTACT_EMAIL}`
 
 /*
+ * Год подписи берётся из даты сборки, а не пишется литералом: страница с
+ * застывшим «2026», открытая в 2028-м, читается как брошенная, а константа в
+ * конфиге держится только на памяти человека. При статической сборке это ровно
+ * год текущего деплоя — «сейчас» на каждом выкладывании, без сопровождения.
+ */
+const year = new Date().getFullYear()
+
+/*
  * Три ссылки подвала ведут туда же, куда ссылки героя, и подписаны теми же
  * словами. Свой набор строк завёл бы второй источник для тех же ярлыков, и они
- * разошлись бы при первой же правке, поэтому берутся ключи `hero.link.*`.
+ * разошлись бы при первой же правке, поэтому берутся общие ключи `link.*` —
+ * нейтральные к секции, чтобы не казалось, будто они «принадлежат» герою.
  */
 const footLinks = [
-  { href: SITE_GITHUB_URL, key: 'hero.link.github' },
-  { href: CONTACT_TELEGRAM_URL, key: 'hero.link.telegram' },
-  { href: emailHref, key: 'hero.link.email' },
+  { href: SITE_GITHUB_URL, key: 'link.github' },
+  { href: CONTACT_TELEGRAM_URL, key: 'link.telegram' },
+  { href: emailHref, key: 'link.email' },
 ] as const
 ---
 
@@ -78,10 +87,11 @@ const footLinks = [
 		</main>
 		<footer class="wrap foot">
 			{/*
-			 * Марка и год — макетные, локали не касаются: имя живёт в `SITE_NAME`
-			 * (тот же источник, что у шапки), год — «2026» из подписи макета.
+			 * Марка — из `SITE_NAME`, того же источника, что у шапки; год посчитан
+			 * на сборке (см. `year` во фронтматтере). Оба значения локали не
+			 * касаются, поэтому в словаре их нет.
 			 */}
-			<span>{SITE_NAME} · 2026</span>
+			<span>{SITE_NAME} · {year}</span>
 			<span class="foot-links">
 				{
 					footLinks.map((link, index) => (

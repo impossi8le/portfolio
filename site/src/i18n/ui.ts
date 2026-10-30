@@ -15,6 +15,14 @@ export type { Lang }
  */
 export const UI = {
   ru: {
+    /*
+     * Общие подписи трёх ссылок на owner'а. Их читают и герой, и подвал, поэтому
+     * ключ нейтрален к секции: `hero.link.*` в подвале вводил бы в заблуждение —
+     * читающий решил бы, что правка строки касается только героя.
+     */
+    'link.github': 'GitHub',
+    'link.telegram': 'Telegram',
+    'link.email': 'Почта',
     'lang.name': 'RU',
     'lang.switch': 'Переключить на английский',
     'hero.eyebrow': 'AI-native разработчик',
@@ -23,9 +31,6 @@ export const UI = {
       'Python, FastAPI, TypeScript, MCP. Довожу LLM до продакшена: от планировщика, который правится словами, до автономной сети каналов с монетизацией.',
     'hero.cta.primary': 'Спросить про мои проекты',
     'hero.cta.resume': 'Резюме PDF',
-    'hero.link.github': 'GitHub',
-    'hero.link.telegram': 'Telegram',
-    'hero.link.email': 'Почта',
     'pipeline.num': '01 — Как я строю',
     'pipeline.title': 'Мой конвейер разработки — не «спросил у ChatGPT».',
     'pipeline.sub':
@@ -57,6 +62,10 @@ export const UI = {
     'contact.resume': 'Скачать резюме',
   },
   en: {
+    // Общие подписи ссылок — см. комментарий в русском блоке выше.
+    'link.github': 'GitHub',
+    'link.telegram': 'Telegram',
+    'link.email': 'Email',
     'lang.name': 'EN',
     'lang.switch': 'Switch to Russian',
     'hero.eyebrow': 'AI-native developer',
@@ -65,9 +74,6 @@ export const UI = {
       'Python, FastAPI, TypeScript, MCP. I take LLMs to production: from a planner you edit in plain words to an autonomous network of channels with monetisation.',
     'hero.cta.primary': 'Ask about my projects',
     'hero.cta.resume': 'Resume PDF',
-    'hero.link.github': 'GitHub',
-    'hero.link.telegram': 'Telegram',
-    'hero.link.email': 'Email',
     'pipeline.num': '01 — How I build',
     'pipeline.title': 'My development pipeline is not "I asked ChatGPT".',
     'pipeline.sub':
