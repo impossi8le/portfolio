@@ -1,13 +1,16 @@
 ---
 import '../../styles/tokens.css'
-import { SITE_NAME } from '../../config/site'
-import { absoluteUrl, alternateUrls } from '../../i18n/routes'
+import { SITE_NAME, SITE_LANG_DEFAULT } from '../../config/site'
+import { absoluteUrl, alternateUrls, otherLang } from '../../i18n/routes'
 import { t } from '../../i18n/ui'
 import LangSwitch from '../../components/LangSwitch.astro'
 
-const lang = 'en' as const
+// Эта страница — английская по своему адресу (`/en/`). Сама локаль выводится из
+// `site.ts`: она противоположна локали по умолчанию, второго литерала нет.
+const lang = otherLang(SITE_LANG_DEFAULT)
 const canonical = absoluteUrl('', lang)
 const alts = alternateUrls('')
+const hreflangLangs = [SITE_LANG_DEFAULT, otherLang(SITE_LANG_DEFAULT)] as const
 ---
 
 <html lang={lang}>
@@ -18,8 +21,11 @@ const alts = alternateUrls('')
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
 		<link rel="canonical" href={canonical} />
-		<link rel="alternate" hreflang="ru" href={alts.ru} />
-		<link rel="alternate" hreflang="en" href={alts.en} />
+		{
+			hreflangLangs.map((alternate) => (
+				<link rel="alternate" hreflang={alternate} href={alts.byLang[alternate]} />
+			))
+		}
 		<link rel="alternate" hreflang="x-default" href={alts.xDefault} />
 		<title>{SITE_NAME}</title>
 	</head>

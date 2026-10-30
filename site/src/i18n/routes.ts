@@ -6,38 +6,41 @@
  * — этот модуль и `LangSwitch.astro`; остальные страницы просто зовут
  * `localizePath`.
  */
-import { SITE_URL } from '../config/site'
+import { SITE_URL, SITE_LANG_DEFAULT } from '../config/site'
 
-/** Язык интерфейса. Новая локаль добавляется здесь и в словаре `ui.ts`. */
-export type Lang = 'ru' | 'en'
-
-/** Язык по умолчанию — русский; префикс ему не нужен. */
-export const DEFAULT_LANG: Lang = 'ru'
-
-/** Все локали сайта в порядке отображения в переключателе. */
-export const LANGS: readonly Lang[] = ['ru', 'en']
+/**
+ * Язык интерфейса. Локаль по умолчанию здесь НЕ повторяется литералом — она
+ * берётся из `site.ts`, единственного источника истины. Английский добавлен как
+ * вторая локаль; новая локаль появляется здесь и в словаре `ui.ts`.
+ */
+export type Lang = typeof SITE_LANG_DEFAULT | 'en'
 
 /** Язык, противоположный данному. */
 export function otherLang(lang: Lang): Lang {
-  return lang === 'ru' ? 'en' : 'ru'
+  return lang === SITE_LANG_DEFAULT ? 'en' : SITE_LANG_DEFAULT
 }
 
 /**
- * Локализованный путь: срезает ведущие и завершающие слэши, затем добавляет
- * префикс `/en` для английского. Пустой путь — это корень: `/` и `/en/`.
+ * Локализованный путь: срезает ведущие и завершающие слэши, затем приписывает
+ * префикс локали. У локали по умолчанию префикса нет — это и есть причина, по
+ * которой сравнение идёт с константой из `site.ts`, а не с литералом. Пустой
+ * путь — это корень: `/` для локали по умолчанию и `/en/` для английского.
  */
 export function localizePath(path: string, lang: Lang): string {
   const clean = path.replace(/^\/+/, '').replace(/\/+$/, '')
-  if (clean === '') return lang === 'ru' ? '/' : '/en/'
-  return lang === 'ru' ? `/${clean}` : `/en/${clean}`
+  const prefix = lang === SITE_LANG_DEFAULT ? '' : `/${lang}`
+  return `${prefix}/${clean}`
 }
 
 /**
  * Путь без префикса локали — то, что нужно переключателю языка: `/en/case/x`
- * превращается в `case/x`. Для русского пути префикса нет, он возвращается как есть.
+ * превращается в `case/x`. Префикс выводится из языка, а не пишется литералом,
+ * поэтому при смене языка по умолчанию правка нужна ровно в одном файле.
  */
 export function stripLocalePrefix(pathname: string): string {
-  return pathname.replace(/^\/en(?=\/|$)/, '')
+  const prefix = `/${otherLang(SITE_LANG_DEFAULT)}`
+  if (pathname === prefix) return '/'
+  return pathname.startsWith(`${prefix}/`) ? pathname.slice(prefix.length) : pathname
 }
 
 /**
@@ -48,15 +51,22 @@ export function absoluteUrl(path: string, lang: Lang): string {
   return new URL(localizePath(path, lang), SITE_URL).href
 }
 
-/** Взаимные `hreflang`-адреса для страницы: обе локали и `x-default` (русский). */
-export function alternateUrls(path: string): {
-  ru: string
-  en: string
+/** Взаимные `hreflang`-адреса страницы: адрес в каждой локали и `x-default`. */
+export interface Alternates {
+  /** Адрес страницы в каждой локали сайта. */
+  byLang: Record<Lang, string>
+  /** Адрес для `hreflang="x-default"` — совпадает с локалью по умолчанию. */
   xDefault: string
-} {
-  return {
-    ru: absoluteUrl(path, 'ru'),
-    en: absoluteUrl(path, 'en'),
-    xDefault: absoluteUrl(path, 'ru'),
+}
+
+/**
+ * Собирает `hreflang`-адреса для пути. Обе локали выводятся из констант, поэтому
+ * разъехаться с `site.ts` не могут; `x-default` указывает на локаль по умолчанию.
+ */
+export function alternateUrls(path: string): Alternates {
+  const byLang = {} as Record<Lang, string>
+  for (const lang of [SITE_LANG_DEFAULT, otherLang(SITE_LANG_DEFAULT)] as Lang[]) {
+    byLang[lang] = absoluteUrl(path, lang)
   }
+  return { byLang, xDefault: absoluteUrl(path, SITE_LANG_DEFAULT) }
 }
