@@ -51,6 +51,19 @@ export const UI = {
     'pipeline.note.lead': 'Граница ответственности.',
     'pipeline.note':
       'Агент даёт вероятный результат. Безопасность, соответствие ТЗ и финальный состав кода проверяет человек. Это не автоматизация ради автоматизации — это способ делать больше, не теряя контроль.',
+    /*
+     * Секция «Кейсы»: четыре флагмана крупными карточками между конвейером и
+     * сеткой. Тип проекта повторяет `kind` записи, но локализован: сырое
+     * значение enum («Infra», «Docs») было бы английским на русской странице.
+     */
+    'cases.num': '02 — Кейсы',
+    'cases.title': 'Четыре проекта, которые показывают разное.',
+    'cases.kind.ai': 'AI',
+    'cases.kind.backend': 'Backend',
+    'cases.kind.frontend': 'Frontend',
+    'cases.kind.mobile': 'Mobile',
+    'cases.kind.infra': 'Инфраструктура',
+    'cases.kind.docs': 'Документация',
     'projects.num': '03 — Проекты',
     'projects.title': 'Ещё четырнадцать.',
     'projects.sub': 'Не всё, что лежит в репозиториях, — только то, за что не стыдно.',
@@ -135,6 +148,15 @@ export const UI = {
     'pipeline.note.lead': 'Limit of responsibility.',
     'pipeline.note':
       'An agent returns a probable result. Security, spec compliance and the final composition of the code are checked by a human. This is not automation for its own sake — it is a way to do more without losing control.',
+    // Секция «Кейсы» — см. комментарий в русском блоке выше.
+    'cases.num': '02 — Cases',
+    'cases.title': 'Four projects that each show something different.',
+    'cases.kind.ai': 'AI',
+    'cases.kind.backend': 'Backend',
+    'cases.kind.frontend': 'Frontend',
+    'cases.kind.mobile': 'Mobile',
+    'cases.kind.infra': 'Infrastructure',
+    'cases.kind.docs': 'Documentation',
     'projects.num': '03 — Projects',
     'projects.title': 'Fourteen more.',
     'projects.sub': 'Not everything that sits in a repository — only the work I stand behind.',

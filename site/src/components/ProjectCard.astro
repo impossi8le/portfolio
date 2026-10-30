@@ -12,11 +12,15 @@
  * `data-kind` несёт тип проекта дословно: по нему селектит CSS-фильтр, и любое
  * расхождение (например, локализованное значение) молча ломает фильтрацию.
  *
- * Приватный проект не имеет `repoUrl` и не получает ссылки никуда: пометка —
- * это `<span>`, а не ссылка в несуществующий адрес.
+ * Приватный проект не имеет `repoUrl` и не ведёт в репозиторий. Но если у него
+ * есть `caseSlug`, пометка «есть кейс» — ссылка на страницу кейса: страница
+ * существует, и обещать её неинтерактивным текстом было бы обманом. Проект
+ * без `caseSlug` по-прежнему получает `<span>` — ссылки в несуществующий адрес
+ * нет.
  */
 import type { CollectionEntry } from 'astro:content'
 import type { Lang } from '../i18n/routes'
+import { localizePath } from '../i18n/routes'
 import { t } from '../i18n/ui'
 
 interface Props {
@@ -33,6 +37,7 @@ const body = project.data[lang]
 // Пометка зависит от того, есть ли у проекта кейс: «есть кейс» не должно
 // обещать страницу, которой нет. `caseSlug` факультативен вне флагманов.
 const lockKey = caseSlug === undefined ? 'projects.lock' : 'projects.lock.case'
+const casePath = caseSlug === undefined ? null : localizePath(`case/${caseSlug}`, lang)
 ---
 
 <article class="card" data-project-card data-kind={kind} data-slug={slug}>
@@ -50,6 +55,19 @@ const lockKey = caseSlug === undefined ? 'projects.lock' : 'projects.lock.case'
 				aria-label={`${body.name} — ${t(lang, 'projects.repo')}`}
 			>
 				{t(lang, 'projects.repo')} <span aria-hidden="true">↗</span>
+			</a>
+		) : casePath !== null ? (
+			/*
+			 * Есть кейс — пометка ведёт на его страницу в локали карточки.
+			 * `aria-label` называет проект: «код закрыт · есть кейс» само по
+			 * себе не говорит, к какому проекту относится ссылка.
+			 */
+			<a
+				class="note case"
+				href={casePath}
+				aria-label={`${body.name} — ${t(lang, lockKey)}`}
+			>
+				{t(lang, lockKey)}
 			</a>
 		) : (
 			<span class="note lock">{t(lang, lockKey)}</span>
@@ -124,6 +142,13 @@ const lockKey = caseSlug === undefined ? 'projects.lock' : 'projects.lock.case'
 	}
 
 	.repo:hover {
+		color: var(--accent);
+	}
+
+	/* Ссылка на кейс — та же тихая подпись, но интерактивная: без собственного
+	   `:hover` цвет `.note` (специфичнее глобального `a:hover`) оставался бы
+	   прежним и ссылка ничем не выдавала бы себя. */
+	.case:hover {
 		color: var(--accent);
 	}
 

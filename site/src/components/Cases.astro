@@ -1,0 +1,219 @@
+---
+/**
+ * Секция «Кейсы»: четыре флагмана крупными карточками между конвейером и
+ * сеткой проектов. Вёрстка повторяет утверждённый макет
+ * `mockups/index-ru.html`, раздел «02 — Кейсы»: сетка 2×2, у карточки номер,
+ * тип, название, описание в одну строку и строка метрик.
+ *
+ * Данные карточка берёт из двух записей сразу. Проект даёт номер (`order`),
+ * тип (`kind`) и название (`name`); кейс — описание (`outcome`) и метрики.
+ * Это те же цифры и та же строка, что читает страница кейса, поэтому карточка
+ * и страница не расходятся, а новых полей заводить не нужно.
+ *
+ * Ссылка собирается через `localizePath('case/<slug>')`, а не склейкой строк:
+ * префикс локали живёт в одном месте — `routes.ts`.
+ *
+ * Секция стоит на светлой полосе с линейками сверху и снизу, как в макете,
+ * поэтому её подложка — `--surface`, а не общий `--bg`.
+ */
+import type { Lang } from '../i18n/routes'
+import { localizePath } from '../i18n/routes'
+import { t } from '../i18n/ui'
+import { getCaseBySlug, getProjectsByTier } from '../lib/content'
+
+interface Props {
+  /** Локаль страницы: выбирает языковой блок проекта и кейса. */
+  lang: Lang
+}
+
+const { lang } = Astro.props
+
+const projects = await getProjectsByTier('flagship')
+
+/*
+ * Флагман без кейса — расхождение данных, а не повод молча выкинуть карточку:
+ * схема требует `caseSlug` у флагмана, но вызывающий код всё равно обязан
+ * обработать отсутствие. Падаем на сборке с понятным текстом, как страница
+ * кейса падает на кейсе без проекта.
+ */
+const cards = await Promise.all(
+  projects.map(async (project) => {
+    const caseSlug = project.data.caseSlug
+    if (caseSlug === undefined) {
+      throw new Error(`cases: у флагмана "${project.data.slug}" нет caseSlug`)
+    }
+    const entry = await getCaseBySlug(caseSlug)
+    if (entry === undefined) {
+      throw new Error(`cases: у проекта "${project.data.slug}" нет кейса "${caseSlug}"`)
+    }
+    return {
+      slug: caseSlug,
+      /* Номер карточки: `order` флагманов уже идёт 1–4, дополняем до двух цифр. */
+      index: String(project.data.order).padStart(2, '0'),
+      /* Тип локализуется через словарь: сырое значение enum («Infra») было бы
+         английским на русской странице. */
+      kind: t(lang, `cases.kind.${project.data.kind.toLowerCase()}`),
+      name: project.data[lang].name,
+      caseBody: entry.data[lang],
+    }
+  }),
+)
+---
+
+<section id="cases" class="section">
+	<div class="wrap">
+		<div class="sec-head">
+			<p class="sec-num">{t(lang, 'cases.num')}</p>
+			<h2>{t(lang, 'cases.title')}</h2>
+		</div>
+
+		<div class="cases">
+			{
+				cards.map((card) => (
+					<a class="casecard" href={localizePath(`case/${card.slug}`, lang)}>
+						<div class="case-top">
+							<span class="case-idx">{card.index}</span>
+							<span class="case-kind">{card.kind}</span>
+						</div>
+						<h3>{card.name}</h3>
+						<p>{card.caseBody.outcome}</p>
+						<div class="case-metrics">
+							{card.caseBody.metrics.map((metric) => (
+								<div>
+									<b>{metric.value}</b>
+									<span>{metric.label}</span>
+								</div>
+							))}
+						</div>
+					</a>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<style>
+	.section {
+		padding-block: 80px;
+		background: var(--surface);
+		border-top: 1px solid var(--line);
+		border-bottom: 1px solid var(--line);
+	}
+
+	.sec-head {
+		margin-bottom: 44px;
+	}
+
+	/* Номер секции — тот же мелкий моноширинный надзаголовок, что и везде. */
+	.sec-num {
+		font-family: var(--font-mono);
+		font-size: var(--fs-eyebrow);
+		color: var(--muted);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		margin-bottom: 14px;
+		font-weight: 600;
+	}
+
+	h2 {
+		font-size: var(--fs-section-title);
+		letter-spacing: -0.028em;
+		font-weight: 600;
+		line-height: 1.18;
+	}
+
+	.cases {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 20px;
+	}
+
+	.casecard {
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: 11px;
+		padding: 28px;
+		display: flex;
+		flex-direction: column;
+		transition:
+			border-color 0.15s,
+			transform 0.15s;
+	}
+
+	.casecard:hover {
+		border-color: var(--ink);
+		transform: translateY(-2px);
+	}
+
+	.case-top {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		margin-bottom: 16px;
+		gap: 12px;
+	}
+
+	.case-idx {
+		font-family: var(--font-mono);
+		font-size: var(--fs-casecard-index);
+		color: var(--muted);
+	}
+
+	.case-kind {
+		font-size: var(--fs-casecard-kind);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--accent);
+		font-weight: 600;
+		text-align: right;
+	}
+
+	h3 {
+		font-size: var(--fs-casecard-title);
+		letter-spacing: -0.02em;
+		font-weight: 600;
+		margin-bottom: 11px;
+		line-height: 1.25;
+	}
+
+	/* `flex: 1` прижимает строку метрик к низу: карточки в ряду одной высоты,
+	   а описания разной длины. */
+	p {
+		font-size: var(--fs-casecard-body);
+		color: var(--muted);
+		flex: 1;
+	}
+
+	/* Метрики переносятся, а не вылезают за карточку: у флагманов их от двух
+	   до четырёх, и на 375px ряд из четырёх шире внутренней ширины карточки. */
+	.case-metrics {
+		margin-top: 20px;
+		padding-top: 16px;
+		border-top: 1px solid var(--line);
+		display: flex;
+		flex-wrap: wrap;
+		gap: 20px;
+	}
+
+	.case-metrics b {
+		display: block;
+		font-size: var(--fs-casecard-metric);
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+
+	.case-metrics span {
+		color: var(--muted);
+		font-size: var(--fs-casecard-metric-label);
+	}
+
+	@media (max-width: 880px) {
+		.section {
+			padding-block: 58px;
+		}
+
+		.cases {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
