@@ -1,11 +1,16 @@
 ---
 import '../styles/tokens.css'
-import { SITE_URL, SITE_NAME, SITE_LANG_DEFAULT } from '../config/site'
+import { SITE_NAME } from '../config/site'
+import { absoluteUrl, alternateUrls } from '../i18n/routes'
+import { t } from '../i18n/ui'
+import LangSwitch from '../components/LangSwitch.astro'
 
-const canonical = new URL(Astro.url.pathname, SITE_URL).href
+const lang = 'ru' as const
+const canonical = absoluteUrl('', lang)
+const alts = alternateUrls('')
 ---
 
-<html lang={SITE_LANG_DEFAULT}>
+<html lang={lang}>
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -13,16 +18,19 @@ const canonical = new URL(Astro.url.pathname, SITE_URL).href
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
 		<link rel="canonical" href={canonical} />
+		<link rel="alternate" hreflang="ru" href={alts.ru} />
+		<link rel="alternate" hreflang="en" href={alts.en} />
+		<link rel="alternate" hreflang="x-default" href={alts.xDefault} />
 		<title>{SITE_NAME}</title>
 	</head>
 	<body>
-		<main class="wrap">
+		<header class="wrap bar">
 			<p class="eyebrow">{SITE_NAME}</p>
-			<h1>Каркас готов — страницы собираются, токены на месте.</h1>
-			<p class="lede">
-				Заглушка первого этапа. Реальные разделы появятся в следующих задачах
-				плана; эта страница существует, чтобы сборка и деплой были проверены.
-			</p>
+			<LangSwitch lang={lang} />
+		</header>
+		<main class="wrap">
+			<h1>{t(lang, 'home.title')}</h1>
+			<p class="lede">{t(lang, 'home.lede')}</p>
 		</main>
 	</body>
 </html>
@@ -40,11 +48,20 @@ const canonical = new URL(Astro.url.pathname, SITE_URL).href
 		padding: 0 28px;
 	}
 
+	.bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding-top: 24px;
+	}
+
 	main {
-		padding: 84px 0 64px;
+		padding: 60px 0 64px;
 	}
 
 	.eyebrow {
+		margin: 0;
 		font-family: var(--font-mono);
 		color: var(--accent);
 	}

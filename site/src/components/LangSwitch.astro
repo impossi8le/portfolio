@@ -1,0 +1,47 @@
+---
+/**
+ * Переключатель языка. Ведёт на ту же страницу в противоположной локали:
+ * путь берётся из текущего адреса и переводится `localizePath`, поэтому
+ * переключатель работает на любой странице без ручных списков маршрутов.
+ */
+import type { Lang } from '../i18n/routes'
+import { otherLang, localizePath, stripLocalePrefix } from '../i18n/routes'
+import { t } from '../i18n/ui'
+
+interface Props {
+  /** Локаль текущей страницы. */
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const target = otherLang(lang)
+const href = localizePath(stripLocalePrefix(Astro.url.pathname), target)
+const label = t(target, 'lang.name')
+const title = t(lang, 'lang.switch')
+---
+
+<a class="lang" href={href} hreflang={target} title={title}>
+  <span class="mono">{label}</span>
+</a>
+
+<style>
+  .lang {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .lang:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    line-height: 1;
+  }
+</style>

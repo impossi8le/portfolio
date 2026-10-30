@@ -1,0 +1,73 @@
+---
+import '../../styles/tokens.css'
+import { SITE_NAME } from '../../config/site'
+import { absoluteUrl, alternateUrls } from '../../i18n/routes'
+import { t } from '../../i18n/ui'
+import LangSwitch from '../../components/LangSwitch.astro'
+
+const lang = 'en' as const
+const canonical = absoluteUrl('', lang)
+const alts = alternateUrls('')
+---
+
+<html lang={lang}>
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="canonical" href={canonical} />
+		<link rel="alternate" hreflang="ru" href={alts.ru} />
+		<link rel="alternate" hreflang="en" href={alts.en} />
+		<link rel="alternate" hreflang="x-default" href={alts.xDefault} />
+		<title>{SITE_NAME}</title>
+	</head>
+	<body>
+		<header class="wrap bar">
+			<p class="eyebrow">{SITE_NAME}</p>
+			<LangSwitch lang={lang} />
+		</header>
+		<main class="wrap">
+			<h1>{t(lang, 'home.title')}</h1>
+			<p class="lede">{t(lang, 'home.lede')}</p>
+		</main>
+	</body>
+</html>
+
+<style>
+	body {
+		background: var(--bg);
+		color: var(--ink);
+		font-family: var(--font-sans);
+	}
+
+	.wrap {
+		max-width: var(--maxw);
+		margin: 0 auto;
+		padding: 0 28px;
+	}
+
+	.bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding-top: 24px;
+	}
+
+	main {
+		padding: 60px 0 64px;
+	}
+
+	.eyebrow {
+		margin: 0;
+		font-family: var(--font-mono);
+		color: var(--accent);
+	}
+
+	.lede {
+		max-width: var(--measure);
+		color: var(--muted);
+	}
+</style>
