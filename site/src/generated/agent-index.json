@@ -1,0 +1,341 @@
+[
+  {
+    "slug": "ai-card-generator",
+    "name": "AI Card Generator",
+    "kind": "AI",
+    "visibility": "private",
+    "problem": "BI-платформа для селлеров Wildberries и Ozon: AI-генерация карточек, аналитика конкурентов, P&L и A/B-тесты с поправкой на тренд категории.\nEN: A BI platform for Wildberries and Ozon sellers: AI-written product copy, competitor analytics, unit economics and A/B tests corrected for category trend.",
+    "stack": [
+      "Python 3.12",
+      "FastAPI",
+      "SQLAlchemy 2.0 async",
+      "Celery",
+      "PostgreSQL 16",
+      "Redis",
+      "MinIO",
+      "React 18",
+      "TypeScript",
+      "Docker Compose"
+    ],
+    "hardParts": [
+      "Сбор данных: Анти-бот на данных конкурентов",
+      "Наблюдаемость: Задачу в очереди нельзя было проследить",
+      "Безопасность: Общий секрет приложения на все ключи",
+      "Методология: Рост категории принимался за эффект правки",
+      "Data collection: Anti-bot on competitor data",
+      "Observability: A queued task could not be traced",
+      "Security: One application secret for all keys",
+      "Methodology: Category growth taken for the effect of an edit"
+    ]
+  },
+  {
+    "slug": "messengers2amo",
+    "name": "Messengers2amo",
+    "kind": "Backend",
+    "visibility": "public",
+    "problem": "Self-hosted шлюз мессенджеров для amoCRM: менеджеры работают в штатных чатах CRM, сообщения не теряются, история диалогов не разъезжается.\nEN: A self-hosted messenger gateway for amoCRM: agents work inside the CRM's own chat, messages are never lost and conversation history stays consistent.",
+    "stack": [
+      "Node.js 24",
+      "TypeScript",
+      "Fastify 5",
+      "PostgreSQL 18",
+      "Zod",
+      "Pino",
+      "React 18",
+      "Vite",
+      "Redux Toolkit",
+      "Docker Compose"
+    ],
+    "hardParts": [
+      "Надёжность: Неопределённый результат отправки",
+      "Наблюдаемость: Обработку не было видно",
+      "Операции: Восстановление проверялось на репетиции",
+      "Reliability: The uncertain result of a send",
+      "Observability: Processing was invisible",
+      "Operations: Restore was proven on a rehearsal"
+    ]
+  },
+  {
+    "slug": "gantt-ai-plan",
+    "name": "Gantt AI Plan",
+    "kind": "AI",
+    "visibility": "public",
+    "problem": "AI-native планировщик: диаграмма Ганта правится на естественном языке, а пересчёт дат и зависимостей идёт через детерминированное ядро, а не через LLM.\nEN: An AI-native scheduler: the Gantt chart is edited in plain language, while dates and dependencies are recomputed by a deterministic engine, not by the LLM.",
+    "stack": [
+      "Python 3.12",
+      "FastAPI",
+      "MCP Python SDK 2.0",
+      "LiteLLM",
+      "React 19",
+      "Vite",
+      "TypeScript",
+      "Tailwind v4",
+      "Docker Compose",
+      "GitHub Actions"
+    ],
+    "hardParts": [
+      "Границы LLM: Ассистент правил файл как текст",
+      "Разбор языка: Окончание падежа попадало в название задачи",
+      "Стриминг: SSE через POST не работал на EventSource",
+      "Безопасность: Excel читался с формулами и макросами",
+      "LLM boundaries: The assistant edited the file as text",
+      "Language parsing: A case ending leaked into the task name",
+      "Streaming: SSE over POST did not work with EventSource",
+      "Security: Excel was read with formulas and macros"
+    ]
+  },
+  {
+    "slug": "vpn-app-design",
+    "name": "VPN App Design",
+    "kind": "Docs",
+    "visibility": "public",
+    "problem": "Инженерная спецификация VPN-клиента: зелёный статус выводится из фактического состояния туннеля, а не из системного флага — и на этом правиле документ поймал реальный дефект.\nEN: An engineering spec for a VPN client: the green status derives from the tunnel's real state, not from a system flag — and that rule caught a real defect before a user did.",
+    "stack": [
+      "Kotlin",
+      "OpenVPN 3",
+      "TunnelKit",
+      "Gradle",
+      "GitHub Actions"
+    ],
+    "hardParts": [
+      "Найденный дефект: «Подключено» при мёртвом tun0",
+      "Секреты: Ключ подписи лежал в git",
+      "Документация: У фактов не было владельцев",
+      "Defect found: 'Connected' with a dead tun0",
+      "Secrets: The signing key was committed to git",
+      "Documentation: Facts had no owners"
+    ]
+  },
+  {
+    "slug": "lenkanban",
+    "name": "Ленканбан",
+    "kind": "Frontend",
+    "visibility": "public",
+    "problem": "Рабочее пространство отделов: доски обращений с перепиской, файлами, ролями и уведомлениями — там, где раньше были голос и личные сообщения.\nEN: A workspace for departments: boards of internal requests with threads, files, roles and notifications — replacing the phone calls and DMs it grew out of.",
+    "stack": [
+      "React 19",
+      "Next.js 15",
+      "TypeScript",
+      "Tailwind CSS 4",
+      "Radix UI",
+      "Prisma 6",
+      "PostgreSQL",
+      "Socket.IO 4",
+      "Vitest",
+      "Playwright"
+    ],
+    "hardParts": []
+  },
+  {
+    "slug": "claude-config",
+    "name": "CLaudeConfig",
+    "kind": "Infra",
+    "visibility": "public",
+    "problem": "Рабочая среда AI-native разработчика: Claude Desktop превращён из чат-бота в инструмент разработки — MCP-серверы, скиллы, локальные прокси и маршрутизация моделей.\nEN: An AI-native developer's working environment: Claude Desktop turned from a chatbot into a development tool — MCP servers, skills, local proxies and model routing.",
+    "stack": [
+      "Node.js",
+      "Python 3.9+",
+      "PowerShell",
+      "LiteLLM",
+      "MCP"
+    ],
+    "hardParts": []
+  },
+  {
+    "slug": "litellm-headroom",
+    "name": "litellm-headroom",
+    "kind": "Infra",
+    "visibility": "public",
+    "problem": "Шлюз LLM-моделей со сжатием контекста: подмена моделей Claude на любой upstream и урезание промпта до отправки — одним клиентским адресом.\nEN: An LLM gateway with context compression: swap Claude models for any upstream and trim the prompt before it is sent — behind a single client endpoint.",
+    "stack": [
+      "Python 3.12.7",
+      "LiteLLM Proxy 1.106.0",
+      "Headroom 0.41.0",
+      "PowerShell",
+      "YAML"
+    ],
+    "hardParts": []
+  },
+  {
+    "slug": "vpn-cabinet",
+    "name": "VPN Cabinet",
+    "kind": "Backend",
+    "visibility": "public",
+    "problem": "Личный кабинет VPN-сервиса: вход почтой или через Telegram с возможностью связать оба способа — аккаунт больше не заперт в Telegram, без которого VPN не получить.\nEN: A VPN service's personal cabinet: sign in by email or Telegram and link both ways — the account is no longer locked inside Telegram, without which the VPN cannot be reached.",
+    "stack": [
+      "Python",
+      "HTTP",
+      "CI"
+    ],
+    "hardParts": []
+  },
+  {
+    "slug": "pwa-ios-vpn",
+    "name": "PWA iOS VPN",
+    "kind": "Frontend",
+    "visibility": "public",
+    "problem": "Продуктовая спецификация обхода App Store: как продавать VPN, когда правило 5.4 и российские ограничения закрывают обычные пути распространения.\nEN: A product spec for sidestepping the App Store: how to sell a VPN when rule 5.4 and Russian restrictions close off the usual distribution routes.",
+    "stack": [
+      "Node 24",
+      "React 19.2",
+      "Vite 8.2",
+      "vite-plugin-pwa",
+      "PostgreSQL 18",
+      "Prisma 7.8",
+      "BullMQ",
+      "Redis 8.10",
+      "OpenTelemetry",
+      "n8n 2.29"
+    ],
+    "hardParts": []
+  },
+  {
+    "slug": "vpn-app",
+    "name": "VPN App",
+    "kind": "Mobile",
+    "visibility": "private",
+    "problem": "Монорепо клиента VPN под три платформы сразу: Android, iOS и Windows из одного ядра с матрицей возможностей на каждую.\nEN: A VPN client monorepo for three platforms at once: Android, iOS and Windows from a single core, each with its own capability matrix.",
+    "stack": [
+      "Flutter",
+      "Dart",
+      "GitHub Actions"
+    ],
+    "hardParts": []
+  },
+  {
+    "slug": "menschannels",
+    "name": "MensChannels",
+    "kind": "AI",
+    "visibility": "private",
+    "problem": "Автономная сеть Telegram-каналов: сбор материалов, генерация, публикация и продажа привата идут без человека каждый день — один процесс обслуживает все каналы.\nEN: A self-running Telegram channel network: sourcing, generation, publishing and paid-private sales run without a human every day — one process serves every channel.",
+    "stack": [
+      "Python",
+      "Telethon",
+      "MySQL",
+      "systemd",
+      "Gemini",
+      "Groq",
+      "Cerebras",
+      "OpenRouter",
+      "ЮKassa",
+      "YooKassa"
+    ],
+    "hardParts": [
+      "LLM-failover: Провайдер упирался в лимит посреди генерации",
+      "Деплой: Webhook без домена",
+      "LLM failover: A provider hit its limit mid-generation",
+      "Deployment: A webhook without a domain"
+    ]
+  },
+  {
+    "slug": "gitdashboard",
+    "name": "GitDashBoard",
+    "kind": "AI",
+    "visibility": "private",
+    "problem": "AI-управление задачами: задача в трекере не теряет контекст — почему так решили, что уже пробовали, какие файлы затронуты — благодаря векторной базе контекста.\nEN: AI-driven task management: a tracker task no longer loses its context — why a decision was made, what was already tried, which files are affected — thanks to a vector context store.",
+    "stack": [
+      "Python",
+      "LLM",
+      "Векторная база",
+      "Vector store"
+    ],
+    "hardParts": [
+      "Контекст: Промпт не выдержал объёма истории",
+      "Поиск: Ключевые слова не находят смысл",
+      "Context: The prompt could not hold the history",
+      "Search: Keywords do not find meaning"
+    ]
+  },
+  {
+    "slug": "hybrid-algo-trading",
+    "name": "Hybrid Algo Trading",
+    "kind": "AI",
+    "visibility": "private",
+    "problem": "Гибридная крипто-торговля: медленный LLM даёт качественный контекст рынка, а быстрый CatBoost на GPU успевает реагировать — «медленное мышление плюс быстрая реакция».\nEN: Hybrid crypto trading: a slow LLM supplies rich market context while a fast GPU CatBoost model reacts in time — slow thinking plus fast reflexes.",
+    "stack": [
+      "Python",
+      "LLM",
+      "CatBoost (GPU)"
+    ],
+    "hardParts": [
+      "Согласование скоростей: Медленный контур тормозил горячий путь",
+      "Ограниченность данных: Идея подтверждалась одной строкой описания",
+      "Reconciling speeds: The slow loop held up the hot path",
+      "Limited data: The idea rested on a single line of description"
+    ]
+  },
+  {
+    "slug": "project-docs",
+    "name": "project-docs",
+    "kind": "Docs",
+    "visibility": "public",
+    "problem": "Документация компании как код: техническая, вики и управленческая в одном сайте, с автогенерацией API из docstrings и MCP-сервером поверх документации.\nEN: Company documentation as code: engineering, wiki and management on one site, with API reference generated from docstrings and an MCP server over the docs.",
+    "stack": [
+      "MkDocs Material",
+      "mkdocstrings",
+      "GitHub Actions",
+      "GitHub Pages",
+      "MCP"
+    ],
+    "hardParts": []
+  },
+  {
+    "slug": "vpnbotfree-monitor",
+    "name": "vpnbotfree-monitor",
+    "kind": "Infra",
+    "visibility": "private",
+    "problem": "Мониторинг доступности API VPN-бота: проверка эндпоинтов по расписанию и алерт админам, чтобы о падении узнавал администратор, а не пользователи.\nEN: Uptime monitoring for a VPN bot's API: scheduled endpoint checks and alerts to the admins, so the operator learns about an outage before the users do.",
+    "stack": [
+      "Python",
+      "requests",
+      "systemd timer",
+      "Telegram Bot API"
+    ],
+    "hardParts": []
+  },
+  {
+    "slug": "claude-desktop-installer",
+    "name": "claude-desktop-installer",
+    "kind": "Infra",
+    "visibility": "public",
+    "problem": "Установщик Claude Desktop для Windows без WinGet: скачанный бинарник проверяется по подписи перед запуском, чтобы его нельзя было подменить.\nEN: A Windows installer for Claude Desktop without WinGet: the downloaded binary is verified by its signature before it runs, so it cannot be swapped out.",
+    "stack": [
+      "PowerShell",
+      "Authenticode",
+      "CMD"
+    ],
+    "hardParts": []
+  },
+  {
+    "slug": "systemio-public",
+    "name": "systemio_public",
+    "kind": "Backend",
+    "visibility": "public",
+    "problem": "Symfony REST для расчёта цены и оплаты: чистая архитектура без оверинжиниринга — умение остановиться на том, что нужно задаче.\nEN: A Symfony REST service for price calculation and payment: clean architecture without over-engineering — knowing where to stop for the task at hand.",
+    "stack": [
+      "PHP",
+      "Symfony",
+      "Symfony Validator",
+      "PHPUnit",
+      "Docker"
+    ],
+    "hardParts": []
+  },
+  {
+    "slug": "fintrack",
+    "name": "fintrack",
+    "kind": "Backend",
+    "visibility": "public",
+    "problem": "Трекер финансов на Laravel: Docker поднимает весь стек — приложение, очередь, базу и сборку фронтенда — одной командой.\nEN: A Laravel finance tracker: Docker brings up the whole stack — app, queue, database and frontend build — with a single command.",
+    "stack": [
+      "PHP 8.2",
+      "Laravel",
+      "MySQL 8",
+      "Redis",
+      "Node 20",
+      "Vite",
+      "Docker Compose"
+    ],
+    "hardParts": []
+  }
+]
