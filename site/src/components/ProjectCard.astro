@@ -1,0 +1,123 @@
+---
+/**
+ * Карточка проекта в сетке: имя, задача, стек и подпись о доступе к коду.
+ *
+ * Разметка повторяет утверждённый макет `mockups/index-ru.html`, раздел
+ * «03 — Проекты». Отличие одно и осознанное: макет статичен, поэтому у него
+ * десять открытых карточек вообще без нижней строки. Здесь же нижняя строка
+ * есть у каждой — у публичного проекта это ссылка на репозиторий, у приватного
+ * пометка «код закрыт». Без неё открытые и закрытые проекты выглядели бы
+ * одинаково, и половина смысла секции терялась бы.
+ *
+ * `data-kind` несёт тип проекта дословно: по нему селектит CSS-фильтр, и любое
+ * расхождение (например, локализованное значение) молча ломает фильтрацию.
+ *
+ * Приватный проект не имеет `repoUrl` и не получает ссылки никуда: пометка —
+ * это `<span>`, а не ссылка в несуществующий адрес.
+ */
+import type { CollectionEntry } from 'astro:content'
+import type { Lang } from '../i18n/routes'
+import { t } from '../i18n/ui'
+
+interface Props {
+  /** Запись коллекции `projects`. */
+  project: CollectionEntry<'projects'>
+  /** Локаль страницы: выбирает языковой блок записи и подписи карточки. */
+  lang: Lang
+}
+
+const { project, lang } = Astro.props
+const { slug, kind, visibility, repoUrl, caseSlug } = project.data
+const body = project.data[lang]
+
+// Пометка зависит от того, есть ли у проекта кейс: «есть кейс» не должно
+// обещать страницу, которой нет. `caseSlug` факультативен вне флагманов.
+const lockKey = caseSlug === undefined ? 'projects.lock' : 'projects.lock.case'
+---
+
+<article class="card" data-project-card data-kind={kind} data-slug={slug}>
+	<h4>{body.name}</h4>
+	<p>{body.problem}</p>
+	<ul class="tags">
+		{body.stack.map((tech) => <li>{tech}</li>)}
+	</ul>
+	{
+		visibility === 'public' && repoUrl !== undefined ? (
+			<a
+				class="note repo"
+				href={repoUrl}
+				rel="noopener noreferrer"
+				aria-label={`${body.name} — ${t(lang, 'projects.repo')}`}
+			>
+				{t(lang, 'projects.repo')} <span aria-hidden="true">↗</span>
+			</a>
+		) : (
+			<span class="note lock">{t(lang, lockKey)}</span>
+		)
+	}
+</article>
+
+<style>
+	.card {
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: 9px;
+		padding: 19px;
+		transition: border-color 0.15s;
+	}
+
+	.card:hover {
+		border-color: var(--ink);
+	}
+
+	h4 {
+		font-size: var(--fs-card-title);
+		font-weight: 600;
+		letter-spacing: -0.012em;
+		margin-bottom: 7px;
+	}
+
+	p {
+		font-size: var(--fs-card-body);
+		color: var(--muted);
+		line-height: 1.5;
+		/* Запас в три строки: описания разной длины, и без запаса короткая
+		   карточка выглядела бы обрезанной. Полного выравнивания нижней строки
+		   это не даёт — теги стека занимают разное число строк, и макет ведёт
+		   себя так же. */
+		min-height: 61px;
+	}
+
+	.tags {
+		list-style: none;
+		margin-top: 13px;
+		display: flex;
+		gap: 5px;
+		flex-wrap: wrap;
+	}
+
+	.tags li {
+		font-size: var(--fs-card-tag);
+		color: var(--muted);
+		background: var(--mono-bg);
+		padding: 3px 8px;
+		border-radius: 5px;
+	}
+
+	/* Нижняя строка карточки: ссылка на репозиторий либо пометка о закрытом коде. */
+	.note {
+		display: block;
+		margin-top: 11px;
+		font-family: var(--font-mono);
+		font-size: var(--fs-card-note);
+		color: var(--muted);
+	}
+
+	.repo:hover {
+		color: var(--accent);
+	}
+
+	.lock {
+		font-style: normal;
+	}
+</style>

@@ -1,0 +1,152 @@
+---
+/**
+ * Фильтр сетки проектов — без JavaScript.
+ *
+ * Механизм: скрытые `input[type=radio]` одной группы плюс `label` в роли видимых
+ * чипов; правила `:has()` на обёртке секции скрывают несовпавшие карточки. Ни
+ * одной строки скрипта — состояние фильтра живёт в самом браузере, переживает
+ * перезагрузку через обычное состояние формы и не ломается при отключённом JS.
+ *
+ * Деградация намеренная: все правила скрытия написаны через `:has()`. Браузер
+ * без `:has()` отбросит их целиком и покажет все карточки. Это правильная
+ * сторона отказа — фильтр бесполезен, но список виден; пустого экрана быть не
+ * может.
+ *
+ * Стили правил скрытия — глобальные: они обязаны дотянуться из этого компонента
+ * до карточек соседнего `ProjectGrid.astro`. Обёртка и сетка адресуются
+ * атрибутами, а не общими классами, чтобы правило не зацепило чужую сетку.
+ *
+ * Разметка повторяет утверждённый макет `mockups/index-ru.html`, раздел
+ * «03 — Проекты»: тот же ряд чипов и то же состояние «активен».
+ */
+import type { Lang } from '../i18n/routes'
+import { t } from '../i18n/ui'
+
+interface Props {
+  /** Локаль страницы. */
+  lang: Lang
+}
+
+const { lang } = Astro.props
+
+/**
+ * Порядок чипов — как в макете: сначала «Все», дальше типы в порядке схемы.
+ * `value` — то же значение, что лежит в `kind` проекта; локализована только
+ * подпись, поэтому на `value` можно опираться в селекторах.
+ */
+const chips = [
+  { id: 'all', value: 'all', key: 'projects.filter.all' },
+  { id: 'ai', value: 'AI', key: 'projects.filter.ai' },
+  { id: 'backend', value: 'Backend', key: 'projects.filter.backend' },
+  { id: 'frontend', value: 'Frontend', key: 'projects.filter.frontend' },
+  { id: 'mobile', value: 'Mobile', key: 'projects.filter.mobile' },
+  { id: 'infra', value: 'Infra', key: 'projects.filter.infra' },
+  { id: 'docs', value: 'Docs', key: 'projects.filter.docs' },
+] as const
+---
+
+<fieldset class="filters">
+	<legend class="sr-only">{t(lang, 'projects.filter.label')}</legend>
+	{
+		chips.map((chip) => (
+			<>
+				<input
+					class="sr-only"
+					type="radio"
+					name="project-kind"
+					id={`project-kind-${chip.id}`}
+					value={chip.value}
+					checked={chip.value === 'all'}
+				/>
+				<label class="chip" for={`project-kind-${chip.id}`}>
+					{t(lang, chip.key)}
+				</label>
+			</>
+		))
+	}
+</fieldset>
+
+<style>
+	.filters {
+		display: flex;
+		gap: 7px;
+		flex-wrap: wrap;
+		margin-bottom: 26px;
+		border: 0;
+		padding: 0;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	.chip {
+		font-size: var(--fs-chip);
+		padding: 6px 14px;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--surface);
+		color: var(--muted);
+		cursor: pointer;
+	}
+
+	.chip:hover {
+		border-color: var(--muted);
+	}
+
+	/* Активный чип — заливка «сильным» цветом, как в макете. */
+	input:checked + .chip {
+		background: var(--ink);
+		color: var(--on-ink);
+		border-color: var(--ink);
+	}
+
+	/* Фокус стоит на скрытом input, а видно его должно быть на чипе. */
+	input:focus-visible + .chip {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+</style>
+
+<style is:global>
+	/*
+	 * Скрытие несовпавших карточек. Одно правило на тип: CSS не умеет прочитать
+	 * значение снятой галочки без перечисления значений, а группа «Все» не
+	 * скрывает ничего и потому правила не имеет.
+	 *
+	 * `[data-project-grid]` и `[data-project-card]` вместо классов — правило
+	 * живёт в глобальном блоке и не должно зацепить чужую сетку в будущих
+	 * секциях.
+	 */
+	.projects:has(#project-kind-ai:checked) [data-project-grid] > [data-project-card]:not([data-kind='AI']) {
+		display: none;
+	}
+
+	.projects:has(#project-kind-backend:checked) [data-project-grid] > [data-project-card]:not([data-kind='Backend']) {
+		display: none;
+	}
+
+	.projects:has(#project-kind-frontend:checked) [data-project-grid] > [data-project-card]:not([data-kind='Frontend']) {
+		display: none;
+	}
+
+	.projects:has(#project-kind-mobile:checked) [data-project-grid] > [data-project-card]:not([data-kind='Mobile']) {
+		display: none;
+	}
+
+	.projects:has(#project-kind-infra:checked) [data-project-grid] > [data-project-card]:not([data-kind='Infra']) {
+		display: none;
+	}
+
+	.projects:has(#project-kind-docs:checked) [data-project-grid] > [data-project-card]:not([data-kind='Docs']) {
+		display: none;
+	}
+</style>

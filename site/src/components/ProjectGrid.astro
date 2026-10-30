@@ -1,0 +1,104 @@
+---
+/**
+ * Секция «Проекты»: заголовок, фильтр по типу и сетка карточек.
+ *
+ * Здесь стоят только проекты тира `grid` — четырнадцать штук. Четыре флагмана
+ * показывает отдельная секция крупными карточками-кейсами; попытка вывести их
+ * тут же сломала бы и обычную сетку, и обещание заголовка «Ещё четырнадцать».
+ *
+ * Обёртка `.projects` существует ради фильтра: правила `:has()` в
+ * `ProjectFilters.astro` смотрят на состояние радиокнопок внутри неё, поэтому
+ * оба — и чипы, и сетка — обязаны быть её потомками. Обёртка адресуется
+ * атрибутом `data-project-grid` на самой сетке, чтобы глобальное правило не
+ * зацепило соседнюю секцию.
+ *
+ * Заголовок, подзаголовок и номер секции — строки словаря через `t(lang, …)`:
+ * ни одной строки в разметке. Карточки — данные коллекции `projects`.
+ */
+import type { Lang } from '../i18n/routes'
+import { t } from '../i18n/ui'
+import { getProjectsByTier } from '../lib/content'
+import ProjectCard from './ProjectCard.astro'
+import ProjectFilters from './ProjectFilters.astro'
+
+interface Props {
+  /** Локаль страницы. */
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const projects = await getProjectsByTier('grid')
+---
+
+<section id="projects" class="section">
+	<div class="wrap">
+		<div class="sec-head">
+			<p class="sec-num">{t(lang, 'projects.num')}</p>
+			<h2>{t(lang, 'projects.title')}</h2>
+			<p class="sec-sub">{t(lang, 'projects.sub')}</p>
+		</div>
+
+		<div class="projects">
+			<ProjectFilters lang={lang} />
+
+			<div class="grid" data-project-grid>
+				{
+					projects.map((project) => (
+						<ProjectCard project={project} lang={lang} />
+					))
+				}
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.section {
+		padding-block: 80px;
+	}
+
+	.sec-head {
+		margin-bottom: 44px;
+	}
+
+	/* Номер секции — тот же мелкий моноширинный надзаголовок, что и в герое. */
+	.sec-num {
+		font-family: var(--font-mono);
+		font-size: var(--fs-eyebrow);
+		color: var(--muted);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		margin-bottom: 14px;
+		font-weight: 600;
+	}
+
+	h2 {
+		font-size: var(--fs-section-title);
+		letter-spacing: -0.028em;
+		font-weight: 600;
+		line-height: 1.18;
+	}
+
+	.sec-sub {
+		margin-top: 14px;
+		color: var(--muted);
+		max-width: 64ch;
+		font-size: var(--fs-section-sub);
+	}
+
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 14px;
+	}
+
+	@media (max-width: 880px) {
+		.section {
+			padding-block: 58px;
+		}
+
+		.grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
