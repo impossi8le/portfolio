@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Макет — Главная (RU)</title>
+<style>
+  :root{
+    --bg:#faf9f7; --surface:#fff; --ink:#17170f; --muted:#6f6d66;
+    --line:#e6e3dd; --accent:#c2410c; --mono-bg:#f2f0eb;
+    --maxw:1080px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:17px; line-height:1.6; letter-spacing:-.011em;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+  a{color:inherit;text-decoration:none}
+  a:hover{color:var(--accent)}
+
+  .mockbar{background:var(--ink);color:#faf9f7;font-size:12.5px;padding:7px 0;text-align:center;letter-spacing:.04em}
+
+  header{position:sticky;top:0;background:rgba(250,249,247,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:10}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{font-weight:650;letter-spacing:-.02em}
+  .brand span{color:var(--muted);font-weight:400}
+  .navlinks{display:flex;gap:22px;align-items:center;font-size:14.5px}
+  .navlinks a{color:var(--muted)}
+  .navlinks a:hover{color:var(--ink)}
+  .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:12.5px}
+  .lang b,.lang i{padding:4px 11px;font-style:normal;font-weight:500}
+  .lang b{background:var(--ink);color:#faf9f7}
+
+  .hero{padding:84px 0 64px}
+  .eyebrow{font-size:12.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:22px}
+  h1{font-size:clamp(31px,5.1vw,52px);line-height:1.09;letter-spacing:-.033em;font-weight:600;max-width:19ch}
+  .lede{margin-top:26px;font-size:19px;color:var(--muted);max-width:60ch;line-height:1.55}
+  .cta{margin-top:36px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .btn{display:inline-block;background:var(--ink);color:#faf9f7;padding:12px 22px;border-radius:7px;font-size:15px;font-weight:520}
+  .btn:hover{background:var(--accent);color:#fff}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--ink);background:transparent;color:var(--ink)}
+  .links{margin-top:30px;display:flex;gap:24px;font-size:14.5px;color:var(--muted);flex-wrap:wrap}
+  .links a{border-bottom:1px solid var(--line);padding-bottom:2px}
+  .links a:hover{border-color:var(--accent)}
+
+  .stats{margin-top:64px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding-top:30px;gap:20px}
+  .stat b{display:block;font-size:37px;font-weight:600;letter-spacing:-.035em;line-height:1}
+  .stat span{display:block;margin-top:9px;font-size:13px;color:var(--muted);line-height:1.35}
+
+  section{padding:80px 0}
+  .sec-head{margin-bottom:44px}
+  .sec-num{font-size:12.5px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;font-weight:600}
+  h2{font-size:clamp(25px,3.4vw,34px);letter-spacing:-.028em;font-weight:600;line-height:1.18}
+  .sec-sub{margin-top:14px;color:var(--muted);max-width:64ch;font-size:16.5px}
+
+  .pipe{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:32px 28px;overflow-x:auto}
+  .roles{display:flex;align-items:center;gap:9px;min-width:max-content}
+  .role{border:1px solid var(--line);border-radius:8px;padding:13px 17px;text-align:center;background:var(--bg)}
+  .role b{display:block;font-size:14.5px;font-weight:600}
+  .role span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+  .role.on{border-color:var(--accent);border-width:1.5px}
+  .arrow{color:var(--line);font-size:17px}
+  .pipe-note{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:15px;max-width:78ch}
+  .pipe-note b{color:var(--ink);font-weight:600}
+  .toolstrip{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px}
+  .tag{font-size:12.5px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--surface)}
+
+  .cases{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .case{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:28px;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
+  .case:hover{border-color:var(--ink);transform:translateY(-2px)}
+  .case-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+  .case-idx{font-size:12.5px;color:var(--muted)}
+  .case-kind{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:600}
+  .case h3{font-size:20.5px;letter-spacing:-.02em;font-weight:600;margin-bottom:11px;line-height:1.25}
+  .case p{font-size:15px;color:var(--muted);flex:1}
+  .case-metrics{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:flex;gap:20px;font-size:13px}
+  .case-metrics b{display:block;font-size:18px;font-weight:600;letter-spacing:-.02em}
+  .case-metrics span{color:var(--muted);font-size:11.5px}
+
+  .filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:26px}
+  .chip{font-size:13px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer}
+  .chip:hover{border-color:var(--muted)}
+  .chip.active{background:var(--ink);color:#faf9f7;border-color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .proj{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:19px;transition:border-color .15s}
+  .proj:hover{border-color:var(--ink)}
+  .proj h4{font-size:15.5px;font-weight:600;letter-spacing:-.012em;margin-bottom:7px}
+  .proj p{font-size:13.5px;color:var(--muted);line-height:1.5;min-height:41px}
+  .proj .tags{margin-top:13px;display:flex;gap:5px;flex-wrap:wrap}
+  .proj .tags i{font-style:normal;font-size:11px;color:var(--muted);background:var(--mono-bg);padding:3px 8px;border-radius:5px}
+  .proj .lock{font-size:11px;color:var(--muted);margin-top:11px;display:block}
+
+  .stack{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+  .stack-row{background:var(--surface);padding:21px 24px}
+  .stack-row h4{font-size:12.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);font-weight:600;margin-bottom:11px}
+  .stack-row p{font-size:14.5px;color:var(--muted);line-height:1.6}
+
+  .contact{background:var(--ink);color:#faf9f7;border-radius:14px;padding:56px 48px;text-align:center;margin:20px 0 0}
+  .contact h2{color:#faf9f7}
+  .contact p{color:#a6a49c;margin-top:14px;max-width:52ch;margin-left:auto;margin-right:auto}
+  .contact .cta{justify-content:center}
+  .contact .btn{background:#faf9f7;color:var(--ink)}
+  .contact .btn:hover{background:var(--accent);color:#fff}
+  .contact .btn.ghost{background:transparent;color:#faf9f7;border-color:#3d3c35}
+  .contact .btn.ghost:hover{background:transparent;border-color:#faf9f7;color:#faf9f7}
+
+  footer{padding:44px 0 60px;color:var(--muted);font-size:13.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+
+  @media(max-width:880px){
+    .cases,.grid,.stack{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr}
+    .navlinks a:not(.keep){display:none}
+    .hero{padding:54px 0 44px}
+    section{padding:58px 0}
+    .contact{padding:42px 24px}
+  }
+</style>
+</head>
+<body>
+
+<div class="mockbar mono">МАКЕТ · главная страница · RU · не финальный дизайн</div>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand">Daniil <span>· impossi8le</span></div>
+    <nav class="navlinks">
+      <a class="keep" href="#">Кейсы</a>
+      <a href="#">Как я строю</a>
+      <a href="#">Проекты</a>
+      <a href="#">Стек</a>
+      <a class="keep" href="#">Контакты</a>
+      <div class="lang mono"><b>RU</b><i>EN</i></div>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <div class="eyebrow mono">AI-native разработчик</div>
+  <h1>Строю агентные системы — и рабочие места, в которых агенты работают.</h1>
+  <p class="lede">Python, FastAPI, TypeScript, MCP. Довожу LLM до продакшена: от планировщика, который правится словами, до автономной сети каналов с монетизацией.</p>
+
+  <div class="cta">
+    <a class="btn" href="#">Спросить про мои проекты</a>
+    <a class="btn ghost" href="#">Резюме PDF</a>
+  </div>
+
+  <div class="links">
+    <a href="#">GitHub · 29 репозиториев</a>
+    <a href="#">Telegram</a>
+    <a href="#">Почта</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b class="mono">14</b><span>MCP-серверов<br>в рабочей среде</span></div>
+    <div class="stat"><b class="mono">42</b><span>скилла<br>собственной разработки</span></div>
+    <div class="stat"><b class="mono">288</b><span>тестов<br>в одном из проектов</span></div>
+    <div class="stat"><b class="mono">8</b><span>сервисов<br>в проде одним Compose</span></div>
+  </div>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num mono">01 — Как я строю</div>
+      <h2>Мой конвейер разработки — не «спросил у ChatGPT».</h2>
+      <p class="sec-sub">Роли распределены между агентами, у каждой свой артефакт и своя граница ответственности. Ниже по цепочке — всё, что построено поверх: инструменты, память, проверки.</p>
+    </div>
+
+    <div class="pipe">
+      <div class="roles">
+        <div class="role"><b>Аналитик</b><span>требования</span></div>
+        <div class="arrow">→</div>
+        <div class="role"><b>Архитектор</b><span>стек и схема</span></div>
+        <div class="arrow">→</div>
+        <div class="role on"><b>Согласователь</b><span>APPROVED</span></div>
+        <div class="arrow">→</div>
+        <div class="role"><b>Разработчик</b><span>код</span></div>
+        <div class="arrow">→</div>
+        <div class="role"><b>DevOps</b><span>сборка и деплой</span></div>
+        <div class="arrow">→</div>
+        <div class="role"><b>QA</b><span>проверки</span></div>
+      </div>
+
+      <div class="pipe-note">
+        Каждый следующий артефакт строится на результате предыдущего. Версии библиотек сверяются веб-поиском, а не берутся по памяти. QA ходит по живому приложению браузером — не «тесты зелёные», а «сценарий отработал».
+        <br><br>
+        <b>Граница ответственности.</b> Агент даёт вероятный результат. Безопасность, соответствие ТЗ и финальный состав кода проверяет человек. Это не автоматизация ради автоматизации — это способ делать больше, не теряя контроль.
+      </div>
+
+      <div class="toolstrip">
+        <span class="tag">MCP × 14</span>
+        <span class="tag">оркестратор на 6 ролей</span>
+        <span class="tag">Playwright E2E</span>
+        <span class="tag">LiteLLM</span>
+        <span class="tag">векторная память</span>
+        <span class="tag">GitHub Actions</span>
+        <span class="tag">прокси для чужих MCP</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cases" style="background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num mono">02 — Кейсы</div>
+      <h2>Четыре проекта, которые показывают разное.</h2>
+    </div>
+
+    <div class="cases">
+      <a class="case" href="#">
+        <div class="case-top"><span class="case-idx mono">01</span><span class="case-kind">AI · SaaS</span></div>
+        <h3>AI Card Generator</h3>
+        <p>BI-платформа для селлеров Wildberries и Ozon: генерация карточек, аналитика конкурентов, P&amp;L и A/B-тесты. Три модели пишут, критик ищет слабости, судья выбирает — и всё это против тренда категории, а не «до/после».</p>
+        <div class="case-metrics">
+          <div><b class="mono">8</b><span>сервисов</span></div>
+          <div><b class="mono">5</b><span>LLM-провайдеров</span></div>
+          <div><b class="mono">3</b><span>агента в debate</span></div>
+        </div>
+      </a>
+
+      <a class="case" href="#">
+        <div class="case-top"><span class="case-idx mono">02</span><span class="case-kind">Backend · Интеграции</span></div>
+        <h3>Messengers2amo</h3>
+        <p>Собственный шлюз мессенджеров для amoCRM вместо платного внешнего сервиса. Менеджеры работают в штатных чатах CRM. Сохраняемый outbox, идемпотентные команды, поэтапное включение на реальных компаниях.</p>
+        <div class="case-metrics">
+          <div><b class="mono">7</b><span>пакетов в монорепо</span></div>
+          <div><b class="mono">4</b><span>канала связи</span></div>
+          <div><b class="mono">3</b><span>режима отправки</span></div>
+        </div>
+      </a>
+
+      <a class="case" href="#">
+        <div class="case-top"><span class="case-idx mono">03</span><span class="case-kind">AI-native</span></div>
+        <h3>Gantt AI Plan</h3>
+        <p>Планировщик, который правится на естественном языке. LLM не имеет свободы воли: ходит только через whitelist MCP-инструментов, деструктивные операции уходят на подтверждение, даты пересчитывает детерминированное ядро.</p>
+        <div class="case-metrics">
+          <div><b class="mono">0</b><span>eval / exec</span></div>
+          <div><b class="mono">40</b><span>тестов pytest</span></div>
+          <div><b class="mono">2</b><span>прохода LLM</span></div>
+        </div>
+      </a>
+
+      <a class="case" href="#">
+        <div class="case-top"><span class="case-idx mono">04</span><span class="case-kind">Документация · Mobile</span></div>
+        <h3>VPN: спецификация клиента</h3>
+        <p>VPN-клиент врёт пользователю: показывает «Подключено», когда туннель мёртв. Спецификация зафиксировала инвариант — зелёный статус нельзя выводить из системного флага — и нашла реальный дефект до того, как его поймал пользователь.</p>
+        <div class="case-metrics">
+          <div><b class="mono">1</b><span>найденный дефект</span></div>
+          <div><b class="mono">3</b><span>платформы</span></div>
+          <div><b class="mono">§6</b><span>инвариант защиты</span></div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num mono">03 — Проекты</div>
+      <h2>Ещё четырнадцать.</h2>
+      <p class="sec-sub">Не всё, что лежит в репозиториях, — только то, за что не стыдно.</p>
+    </div>
+
+    <div class="filters">
+      <span class="chip active">Все</span>
+      <span class="chip">AI и LLM</span>
+      <span class="chip">Backend</span>
+      <span class="chip">Frontend</span>
+      <span class="chip">Mobile</span>
+      <span class="chip">Инфраструктура</span>
+      <span class="chip">Документация</span>
+    </div>
+
+    <div class="grid">
+      <div class="proj">
+        <h4>Ленканбан</h4>
+        <p>Рабочее пространство отделов: доски, обращения, переписка, права на уровне досок.</p>
+        <div class="tags"><i>Next.js 15</i><i>React 19</i><i>Socket.IO</i><i>Prisma</i></div>
+      </div>
+      <div class="proj">
+        <h4>CLaudeConfig</h4>
+        <p>Рабочая среда AI-native разработчика: MCP-серверы, скиллы, собственные прокси.</p>
+        <div class="tags"><i>MCP</i><i>LiteLLM</i><i>Node</i></div>
+      </div>
+      <div class="proj">
+        <h4>LiteLLM Headroom</h4>
+        <p>Шлюз моделей со сжатием контекста: 6 983 токена превращает в 93.</p>
+        <div class="tags"><i>Python</i><i>LiteLLM</i><i>111 тестов</i></div>
+      </div>
+      <div class="proj">
+        <h4>VPN Cabinet</h4>
+        <p>Вход по почте или Telegram — потому что «чтобы получить VPN, нужен VPN».</p>
+        <div class="tags"><i>Python</i><i>288 тестов</i><i>CI</i></div>
+      </div>
+      <div class="proj">
+        <h4>MensChannels</h4>
+        <p>Автономная сеть каналов: 3 канала, 3 бота и 3 планировщика в одном процессе.</p>
+        <div class="tags"><i>Python</i><i>Telethon</i><i>4 LLM</i></div>
+        <span class="lock mono">код закрыт · есть кейс</span>
+      </div>
+      <div class="proj">
+        <h4>Hybrid Algo Trading</h4>
+        <p>Медленный LLM-контекст плюс быстрый CatBoost на GPU в одной системе.</p>
+        <div class="tags"><i>Python</i><i>CatBoost</i><i>GPU</i></div>
+        <span class="lock mono">код закрыт · есть кейс</span>
+      </div>
+      <div class="proj">
+        <h4>PWA → iOS VPN</h4>
+        <p>Как продавать VPN, когда App Store закрывает обычные пути: mobileconfig вместо магазина.</p>
+        <div class="tags"><i>React 19</i><i>BullMQ</i><i>Flutter</i></div>
+      </div>
+      <div class="proj">
+        <h4>Project Docs</h4>
+        <p>Документация компании как код, с автогенерацией API из docstrings и MCP поверх.</p>
+        <div class="tags"><i>MkDocs</i><i>MCP</i><i>Pages</i></div>
+      </div>
+      <div class="proj">
+        <h4>VPN App</h4>
+        <p>Клиент под Android, iOS и Windows: threat model, release checklist, capability matrix.</p>
+        <div class="tags"><i>Flutter</i><i>3 платформы</i></div>
+      </div>
+      <div class="proj">
+        <h4>VPN Monitor</h4>
+        <p>Мониторинг доступности API: проверка каждые 5 минут, алерт в Telegram.</p>
+        <div class="tags"><i>Python</i><i>systemd</i></div>
+      </div>
+      <div class="proj">
+        <h4>Systemio</h4>
+        <p>REST на Symfony с оплатой — пример того, как не тащить DDD туда, где он не нужен.</p>
+        <div class="tags"><i>Symfony</i><i>PHPUnit</i><i>Docker</i></div>
+      </div>
+      <div class="proj">
+        <h4>GitDashBoard</h4>
+        <p>Управление задачами с векторной базой контекста и декомпозицией.</p>
+        <div class="tags"><i>Python</i><i>векторный поиск</i></div>
+        <span class="lock mono">код закрыт · есть кейс</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stack" style="background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-num mono">04 — Стек</div>
+      <h2>Чем работаю.</h2>
+    </div>
+    <div class="stack">
+      <div class="stack-row"><h4>Backend</h4><p>Python · FastAPI · Node.js · TypeScript · Fastify · Symfony · Laravel · PHP</p></div>
+      <div class="stack-row"><h4>AI и LLM</h4><p>MCP · LiteLLM · OpenAI · Anthropic · Gemini · Groq · Cerebras · эмбеддинги и векторный поиск · мультиагентная оркестрация</p></div>
+      <div class="stack-row"><h4>Frontend</h4><p>React 19 · Next.js 15 · Astro · Tailwind · TanStack Query · Radix · Vue 3</p></div>
+      <div class="stack-row"><h4>Данные</h4><p>PostgreSQL · MySQL · Redis · Prisma · SQLAlchemy · Alembic · MinIO / S3</p></div>
+      <div class="stack-row"><h4>Mobile</h4><p>Flutter · React Native · Kotlin · OpenVPN 3 · TunnelKit</p></div>
+      <div class="stack-row"><h4>Инфраструктура</h4><p>Docker Compose · Nginx · GitHub Actions · systemd · Cloudflare · Grafana · Sentry · OpenTelemetry</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="contact">
+    <h2>Ищу роль AI-native разработчика.</h2>
+    <p>Открыт к полной занятости и проектной работе. Пишите — отвечу быстро.</p>
+    <div class="cta">
+      <a class="btn" href="#">Написать в Telegram</a>
+      <a class="btn ghost" href="#">Скачать резюме</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <footer>
+    <span>Daniil · impossi8le · 2026</span>
+    <span class="mono">GitHub · Telegram · Почта</span>
+  </footer>
+</div>
+
+</body>
+</html>

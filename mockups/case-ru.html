@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Макет — Страница кейса (RU)</title>
+<style>
+  :root{
+    --bg:#faf9f7; --surface:#fff; --ink:#17170f; --muted:#6f6d66;
+    --line:#e6e3dd; --accent:#c2410c; --mono-bg:#f2f0eb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:17px; line-height:1.68; letter-spacing:-.011em;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+  .col{max-width:70ch}
+  a{color:inherit;text-decoration:none}
+  a:hover{color:var(--accent)}
+
+  .mockbar{background:var(--ink);color:#faf9f7;font-size:12.5px;padding:7px 0;text-align:center;letter-spacing:.04em}
+  .top{border-bottom:1px solid var(--line);background:rgba(250,249,247,.88);backdrop-filter:blur(8px);position:sticky;top:0;z-index:10}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;font-size:14px}
+  .back{color:var(--muted)}
+  .back:hover{color:var(--ink)}
+  .topr{display:flex;gap:20px;color:var(--muted);font-size:13.5px}
+
+  .head{padding:64px 0 40px}
+  .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:20px}
+  h1{font-size:clamp(29px,4.4vw,44px);line-height:1.12;letter-spacing:-.032em;font-weight:600}
+  .result{margin-top:22px;font-size:20px;color:var(--muted);line-height:1.5;max-width:64ch}
+
+  .meta{margin-top:42px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line)}
+  .meta div{background:var(--bg);padding:18px 20px 18px 0}
+  .meta div:last-child{padding-right:0}
+  .meta dt{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:7px}
+  .meta dd{font-size:14.5px;line-height:1.45}
+  .meta dd a{border-bottom:1px solid var(--line)}
+
+  section{padding:52px 0;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:none}
+  .sec-num{font-size:12px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px;font-weight:600}
+  h2{font-size:clamp(22px,2.9vw,29px);letter-spacing:-.025em;font-weight:600;line-height:1.2;margin-bottom:22px}
+  h3{font-size:17.5px;letter-spacing:-.015em;font-weight:600;margin-bottom:9px}
+  p{margin-bottom:18px;color:#33322c}
+  p:last-child{margin-bottom:0}
+  strong{font-weight:600;color:var(--ink)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--mono-bg);padding:2px 6px;border-radius:4px}
+
+  .pull{margin:30px 0;padding:22px 26px;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 8px 8px 0;font-size:18px;line-height:1.55}
+  .pull p{color:var(--ink);margin:0}
+
+  ul.plain{list-style:none;margin:0 0 18px}
+  ul.plain li{padding-left:22px;position:relative;margin-bottom:13px;color:#33322c}
+  ul.plain li::before{content:"—";position:absolute;left:0;color:var(--muted)}
+
+  .dec{margin-bottom:34px}
+  .dec:last-child{margin-bottom:0}
+  .dec .why{margin-top:8px;font-size:15.5px;color:var(--muted);padding-left:16px;border-left:2px solid var(--line)}
+
+  .arch{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:28px;margin:26px 0;overflow-x:auto}
+  .layer{display:flex;gap:10px;align-items:center;justify-content:center;margin-bottom:12px;min-width:max-content}
+  .layer:last-child{margin-bottom:0}
+  .box{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:11px 16px;font-size:13.5px;text-align:center;white-space:nowrap}
+  .box small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+  .box.hi{border-color:var(--accent);border-width:1.5px}
+  .vline{text-align:center;color:var(--line);font-size:15px;margin:6px 0;min-width:max-content}
+  .arch-cap{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted);text-align:center}
+
+  .hard{border:1px solid var(--line);background:var(--surface);border-radius:11px;overflow:hidden}
+  .hard-item{padding:20px 24px;border-bottom:1px solid var(--line)}
+  .hard-item:last-child{border-bottom:none}
+  .hard-item h4{font-size:15.5px;font-weight:600;margin-bottom:7px;letter-spacing:-.012em}
+  .hard-item p{font-size:15px;color:var(--muted);margin:0}
+  .hard-item .tagline{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);font-weight:600;display:block;margin-bottom:8px}
+
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:34px 0}
+  .metrics div b{display:block;font-size:38px;font-weight:600;letter-spacing:-.035em;line-height:1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .metrics div span{display:block;margin-top:10px;font-size:13px;color:var(--muted);line-height:1.4}
+
+  .next{display:flex;justify-content:space-between;align-items:center;padding:34px 0 60px;gap:20px;flex-wrap:wrap}
+  .next .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600}
+  .next a.big{font-size:22px;font-weight:600;letter-spacing:-.02em}
+  .next-col{max-width:1080px;margin:0 auto;padding:0 28px}
+
+  footer{border-top:1px solid var(--line);padding:26px 0 46px;color:var(--muted);font-size:13.5px}
+
+  @media(max-width:880px){
+    .meta,.metrics{grid-template-columns:1fr 1fr}
+    .head{padding:40px 0 28px}
+    .meta div{padding:16px 16px 16px 0}
+  }
+</style>
+</head>
+<body>
+
+<div class="mockbar mono">МАКЕТ · страница кейса · RU · не финальный дизайн</div>
+
+<div class="top">
+  <div class="wrap">
+    <a class="back" href="#">← Все проекты</a>
+    <div class="topr"><span class="mono">RU</span><span>GitHub</span><span>Telegram</span></div>
+  </div>
+</div>
+
+<div class="wrap head">
+  <div class="eyebrow mono">Кейс 01 · AI · SaaS</div>
+  <h1>AI Card Generator</h1>
+  <p class="result">BI-платформа для селлеров Wildberries и Ozon: генерация карточек, аналитика конкурентов, P&amp;L и A/B-тесты, которые показывают эффект отдельно от роста рынка.</p>
+</div>
+
+<div class="wrap">
+  <dl class="meta">
+    <div><dt>Роль</dt><dd>Полный цикл — архитектура, backend, frontend, деплой</dd></div>
+    <div><dt>Стек</dt><dd>FastAPI · Celery · PostgreSQL · React · Docker</dd></div>
+    <div><dt>Репозиторий</dt><dd><a href="#">Открыт на GitHub →</a></dd></div>
+    <div><dt>Статус</dt><dd class="mono">рабочий, 8 сервисов</dd></div>
+  </dl>
+</div>
+
+<div class="wrap">
+<section>
+  <div class="col">
+    <div class="sec-num mono">01 — Проблема</div>
+    <h2>Селлер не знает, какая правка принесла деньги.</h2>
+    <p>Карточка товара на маркетплейсе — это текст, фото и характеристики, и от них напрямую зависит выдача. Селлеры правят их наугад: переписали заголовок, продажи выросли — но выросла и вся категория, потому что начался сезон.</p>
+    <p>Готовые SaaS закрывают кусок: одни умеют генерировать текст, другие показывают аналитику, третьи считают юнит-экономику. Ни один не связывает правку карточки с деньгами так, чтобы этому можно было верить.</p>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <div class="sec-num mono">02 — Ограничения</div>
+    <h2>Что нельзя было сделать.</h2>
+    <ul class="plain">
+      <li><strong>Один LLM-провайдер — не вариант.</strong> Модели упираются в лимиты, меняют цены и иногда отдают пустой ответ. Ставка на одного поставщика означает, что платформа встанет.</li>
+      <li><strong>Продукт для селлера, а не для инженера.</strong> Если для настройки нужно править конфиг и передеплоить — этим не будут пользоваться.</li>
+      <li><strong>Данные конкурентов трогают анти-бот.</strong> Прямые запросы с сервера быстро упираются в блокировку.</li>
+      <li><strong>Ключи пользователей — чужие деньги.</strong> API-ключи селлеров нельзя хранить так, чтобы утечка базы отдала их целиком.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <div class="sec-num mono">03 — Решения</div>
+    <h2>Пять развилок, которые определили продукт.</h2>
+
+    <div class="dec">
+      <h3>Спор моделей вместо одной модели</h3>
+      <p>Текст для карточки пишут три модели независимо друг от друга. Затем критик ищет слабости в каждом варианте, а судья выбирает победителя и объясняет выбор.</p>
+      <div class="why">Одна модель даёт один взгляд. Три независимых взгляда плюс разбор — это разница между «сгенерировал текст» и «сгенерировал текст, который прошёл проверку».</div>
+    </div>
+
+    <div class="dec">
+      <h3>Модели описаны данными, а не кодом</h3>
+      <p>Реестр доступных моделей, их тарифные уровни и приоритеты лежат в базе. Добавить нового провайдера или переключить уровень для пользователя — это изменение строки, а не деплой.</p>
+      <div class="why">Рынок LLM меняется быстрее, чем выходит релиз. Если провайдер меняется только через код, продукт всегда отстаёт на один релиз.</div>
+    </div>
+
+    <div class="dec">
+      <h3>A/B против тренда категории, а не «до и после»</h3>
+      <p>Результат правки считается как разница между изменением показателей карточки и изменением всей категории за тот же период.</p>
+      <div class="why">Это классический diff-in-diff. Без него сезонный рост выдаётся за эффект от вашей работы, и продукт учит селлера неправильным выводам.</div>
+    </div>
+
+    <div class="dec">
+      <h3>Память карточки на эмбеддингах</h3>
+      <p>История изменений карточки хранится как векторы, и ассистент видит, что уже пробовали и чем это закончилось.</p>
+      <div class="why">Без памяти ассистент каждый раз предлагает одно и то же — включая те варианты, которые уже провалились у этого же пользователя.</div>
+    </div>
+
+    <div class="dec">
+      <h3>Ключи пользователей зашифрованы по-своему у каждого</h3>
+      <p>Ключи шифруются производным ключом от пользователя, а не одним общим секретом приложения.</p>
+      <div class="why">Один общий секрет означает, что утечка одного значения открывает все ключи всех пользователей сразу.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <div class="sec-num mono">04 — Что под капотом</div>
+    <h2>Восемь сервисов, один Compose.</h2>
+  </div>
+
+  <div class="arch">
+    <div class="layer">
+      <div class="box">React 18 + PWA<small>интерфейс селлера</small></div>
+      <div class="box">Nginx<small>вход и статика</small></div>
+    </div>
+    <div class="vline">↓</div>
+    <div class="layer">
+      <div class="box hi">FastAPI<small>API, async SQLAlchemy</small></div>
+      <div class="box">Celery + Beat<small>долгие задачи</small></div>
+    </div>
+    <div class="vline">↓</div>
+    <div class="layer">
+      <div class="box">PostgreSQL 16<small>данные и реестр моделей</small></div>
+      <div class="box">Redis<small>очереди и кэш</small></div>
+      <div class="box">MinIO<small>S3: фото и файлы</small></div>
+    </div>
+    <div class="vline">↓</div>
+    <div class="layer">
+      <div class="box">RouterAI · OpenRouter<small>роутинг моделей</small></div>
+      <div class="box">Gemini · Groq<small>быстрые проходы</small></div>
+      <div class="box">Kandinsky<small>изображения</small></div>
+    </div>
+    <div class="arch-cap">Alembic-миграции · structlog с <span class="mono">request_id</span> через contextvars · Sentry · алерты в Telegram</div>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <div class="sec-num mono">05 — Что было трудно</div>
+    <h2>Реальные баги и находки.</h2>
+  </div>
+
+  <div class="hard">
+    <div class="hard-item">
+      <span class="tagline mono">Сбор данных</span>
+      <h4>Анти-бот на данных конкурентов</h4>
+      <p>Прямые запросы с сервера упирались в блокировку, и аналитика конкурентов начинала отдавать пустоту — молча, без ошибки. Добавлен прокси и резервный путь через веб-поиск; пустой ответ теперь отличается от «нет данных».</p>
+    </div>
+    <div class="hard-item">
+      <span class="tagline mono">Наблюдаемость</span>
+      <h4>Задачу в очереди нельзя было проследить</h4>
+      <p>Логи Celery, воркеров и API не связывались между собой — по ошибке в логе нельзя было понять, от какого запроса она пришла. Сквозной <code>request_id</code> протащен через contextvars.</p>
+    </div>
+    <div class="hard-item">
+      <span class="tagline mono">Безопасность</span>
+      <h4>Общий секрет приложения на все ключи</h4>
+      <p>Первая версия шифровала ключи пользователей одним ключом приложения. Переделано на производные ключи: компрометация одного пользователя больше не открывает остальных.</p>
+    </div>
+    <div class="hard-item">
+      <span class="tagline mono">Методология</span>
+      <h4>Рост категории принимался за эффект правки</h4>
+      <p>Первые отчёты показывали рост, который был сезонным. Показатели пришлось пересчитывать против тренда категории — иначе продукт уверенно советовал то, что не работает.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <div class="sec-num mono">06 — Результат</div>
+    <h2>Что получилось.</h2>
+  </div>
+  <div class="metrics">
+    <div><b>8</b><span>сервисов в проде</span></div>
+    <div><b>5</b><span>LLM-провайдеров</span></div>
+    <div><b>3</b><span>агента в контуре генерации</span></div>
+    <div><b>0</b><span>секретов в открытом виде</span></div>
+  </div>
+  <div class="col">
+    <div class="pull">
+      <p>Главный результат не в цифрах, а в том, что платформа переживает смену LLM-провайдера без релиза — и не советует селлеру то, что не работает.</p>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="wrap next">
+  <div>
+    <div class="lbl mono">Следующий кейс</div>
+    <a class="big" href="#">Messengers2amo →</a>
+  </div>
+  <div>
+    <div class="lbl mono">Обсудить проект</div>
+    <a class="big" href="#">Написать в Telegram →</a>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">Daniil · impossi8le · 2026</div>
+</footer>
+
+</body>
+</html>
