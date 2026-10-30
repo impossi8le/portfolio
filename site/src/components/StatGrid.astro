@@ -1,0 +1,68 @@
+---
+/**
+ * Блок цифр героя: четыре факта в ряд, над линейкой. Цифра набрана моноширинным
+ * начертанием, подпись — мелким текстом, как в утверждённом макете.
+ *
+ * Содержимое приходит из `getFacts`, то есть из данных `content/facts.json`, а не
+ * из разметки: цифры правятся в одном файле, обе локали сразу.
+ */
+import type { Lang } from '../i18n/routes'
+import { getFacts } from '../lib/facts'
+
+interface Props {
+  /** Локаль страницы. */
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const facts = getFacts(lang)
+---
+
+<div class="wrap">
+	<ul class="stats">
+		{
+			facts.map((fact) => (
+				<li class="stat">
+					<b>{fact.value}</b>
+					<span>{fact.label}</span>
+				</li>
+			))
+		}
+	</ul>
+</div>
+
+<style>
+	.stats {
+		list-style: none;
+		border-top: 1px solid var(--line);
+		padding: 30px 0 64px;
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 20px;
+	}
+
+	.stat b {
+		display: block;
+		font-family: var(--font-mono);
+		font-size: var(--fs-stat);
+		font-weight: 600;
+		letter-spacing: -0.035em;
+		line-height: 1;
+	}
+
+	.stat span {
+		display: block;
+		margin-top: 9px;
+		font-size: var(--fs-stat-label);
+		color: var(--muted);
+		line-height: 1.35;
+		/* подпись в данных разбита переводом строки на две строки, как в макете */
+		white-space: pre-line;
+	}
+
+	@media (max-width: 880px) {
+		.stats {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+</style>

@@ -1,0 +1,110 @@
+---
+/**
+ * Общий layout страницы: `<head>` с canonical и взаимными `hreflang`, шапка,
+ * общие стили документа.
+ *
+ * Причина существования: заглушечные страницы дублировали этот блок дословно, и
+ * без единого layout дублирование размножилось бы по всем последующим страницам.
+ * Токены подключаются здесь — страница о них больше не знает.
+ *
+ * `<title>` приходит пропом: у каждой страницы он свой. Значения `<head>`
+ * перенесены из страниц без изменений — canonical и hreflang по-прежнему
+ * собираются из `SITE_URL` через `routes.ts`.
+ */
+import '../styles/tokens.css'
+import { SITE_NAME, SITE_LANG_DEFAULT } from '../config/site'
+import { absoluteUrl, alternateUrls, otherLang } from '../i18n/routes'
+import type { Lang } from '../i18n/routes'
+import LangSwitch from '../components/LangSwitch.astro'
+
+interface Props {
+  /** Локаль страницы; задаёт `lang` документа и адреса canonical/hreflang. */
+  lang: Lang
+  /** Заголовок вкладки. */
+  title: string
+}
+
+const { lang, title } = Astro.props
+const canonical = absoluteUrl('', lang)
+const alts = alternateUrls('')
+const hreflangLangs = [SITE_LANG_DEFAULT, otherLang(SITE_LANG_DEFAULT)] as const
+---
+
+<html lang={lang}>
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="canonical" href={canonical} />
+		{
+			hreflangLangs.map((alternate) => (
+				<link rel="alternate" hreflang={alternate} href={alts.byLang[alternate]} />
+			))
+		}
+		<link rel="alternate" hreflang="x-default" href={alts.xDefault} />
+		<title>{title}</title>
+	</head>
+	<body>
+		<header class="wrap bar">
+			<p class="brand">{SITE_NAME}</p>
+			<LangSwitch lang={lang} />
+		</header>
+		<slot />
+	</body>
+</html>
+
+<style is:global>
+	/* Общие стили документа. Стили секций живут в своих компонентах и
+	   скоупятся ими; здесь только то, что общее для всех страниц. */
+
+	* {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+	}
+
+	html {
+		-webkit-text-size-adjust: 100%;
+	}
+
+	body {
+		background: var(--bg);
+		color: var(--ink);
+		font-family: var(--font-sans);
+		font-size: var(--fs-body);
+		line-height: 1.6;
+		letter-spacing: -0.011em;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	a:hover {
+		color: var(--accent);
+	}
+
+	/* Контейнер: единственная «утилита» разметки, как в утверждённом макете. */
+	.wrap {
+		max-width: var(--maxw);
+		margin: 0 auto;
+		padding: 0 28px;
+	}
+
+	.bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding-top: 24px;
+	}
+
+	.brand {
+		font-weight: 650;
+		letter-spacing: -0.02em;
+	}
+</style>

@@ -15,6 +15,18 @@
   --line: #e6e3dd;
   --accent: #c2410c;
   --mono-bg: #f2f0eb;
+  /* текст на «сильной» заливке (--ink, --accent) — контраст в обеих темах */
+  --on-ink: #faf9f7;
+
+  /* размеры шрифта — сняты с макета; компоненты литералов не содержат */
+  --fs-body: 17px;
+  --fs-eyebrow: 12.5px;
+  --fs-hero: clamp(31px, 5.1vw, 52px);
+  --fs-lede: 19px;
+  --fs-action: 15px;
+  --fs-link: 14.5px;
+  --fs-stat: 37px;
+  --fs-stat-label: 13px;
 
   /* геометрия */
   --maxw: 1080px;
@@ -41,6 +53,7 @@
     --line: #2e2c26;
     --accent: #fb923c;
     --mono-bg: #21201a;
+    --on-ink: #131210;
 
     color-scheme: dark;
   }

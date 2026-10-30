@@ -1,77 +1,13 @@
 ---
-import '../styles/tokens.css'
+import Base from '../layouts/Base.astro'
+import Hero from '../components/Hero.astro'
+import StatGrid from '../components/StatGrid.astro'
 import { SITE_NAME, SITE_LANG_DEFAULT } from '../config/site'
-import { absoluteUrl, alternateUrls, otherLang } from '../i18n/routes'
-import { t } from '../i18n/ui'
-import LangSwitch from '../components/LangSwitch.astro'
 
 const lang = SITE_LANG_DEFAULT
-const canonical = absoluteUrl('', lang)
-const alts = alternateUrls('')
-const hreflangLangs = [SITE_LANG_DEFAULT, otherLang(SITE_LANG_DEFAULT)] as const
 ---
 
-<html lang={lang}>
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<link rel="canonical" href={canonical} />
-		{
-			hreflangLangs.map((alternate) => (
-				<link rel="alternate" hreflang={alternate} href={alts.byLang[alternate]} />
-			))
-		}
-		<link rel="alternate" hreflang="x-default" href={alts.xDefault} />
-		<title>{SITE_NAME}</title>
-	</head>
-	<body>
-		<header class="wrap bar">
-			<p class="eyebrow">{SITE_NAME}</p>
-			<LangSwitch lang={lang} />
-		</header>
-		<main class="wrap">
-			<h1>{t(lang, 'home.title')}</h1>
-			<p class="lede">{t(lang, 'home.lede')}</p>
-		</main>
-	</body>
-</html>
-
-<style>
-	body {
-		background: var(--bg);
-		color: var(--ink);
-		font-family: var(--font-sans);
-	}
-
-	.wrap {
-		max-width: var(--maxw);
-		margin: 0 auto;
-		padding: 0 28px;
-	}
-
-	.bar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 16px;
-		padding-top: 24px;
-	}
-
-	main {
-		padding: 60px 0 64px;
-	}
-
-	.eyebrow {
-		margin: 0;
-		font-family: var(--font-mono);
-		color: var(--accent);
-	}
-
-	.lede {
-		max-width: var(--measure);
-		color: var(--muted);
-	}
-</style>
+<Base lang={lang} title={SITE_NAME}>
+	<Hero lang={lang} />
+	<StatGrid lang={lang} />
+</Base>

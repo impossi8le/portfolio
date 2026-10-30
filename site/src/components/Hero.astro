@@ -1,0 +1,129 @@
+---
+/**
+ * Герой главной: надзаголовок, крупный заголовок, лид, два действия и три
+ * ссылки. Вёрстка повторяет утверждённый макет `mockups/index-ru.html`.
+ *
+ * Тексты берутся из словаря через `t(lang, …)` — ни одной строки в разметке.
+ * Адреса действий и ссылок — из `config/site.ts`, ни одного литерала URL.
+ */
+import type { Lang } from '../i18n/routes'
+import { t } from '../i18n/ui'
+import { SITE_GITHUB_URL, CONTACT_TELEGRAM_URL, CONTACT_EMAIL, RESUME_URL } from '../config/site'
+
+interface Props {
+  /** Локаль страницы. */
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const emailHref = `mailto:${CONTACT_EMAIL}`
+---
+
+<div class="wrap hero">
+	<p class="eyebrow">{t(lang, 'hero.eyebrow')}</p>
+	<h1>{t(lang, 'hero.title')}</h1>
+	<p class="lede">{t(lang, 'hero.lede')}</p>
+
+	<div class="cta">
+		<a class="btn" href={CONTACT_TELEGRAM_URL}>{t(lang, 'hero.cta.primary')}</a>
+		<a class="btn ghost" href={RESUME_URL}>{t(lang, 'hero.cta.resume')}</a>
+	</div>
+
+	<div class="links">
+		<a href={SITE_GITHUB_URL}>{t(lang, 'hero.link.github')}</a>
+		<a href={CONTACT_TELEGRAM_URL}>{t(lang, 'hero.link.telegram')}</a>
+		<a href={emailHref}>{t(lang, 'hero.link.email')}</a>
+	</div>
+</div>
+
+<style>
+	.hero {
+		/* только вертикаль: горизонтальные отступы даёт общий `.wrap` */
+		padding-block: 84px 64px;
+	}
+
+	.eyebrow {
+		font-family: var(--font-mono);
+		font-size: var(--fs-eyebrow);
+		letter-spacing: 0.13em;
+		text-transform: uppercase;
+		color: var(--accent);
+		font-weight: 600;
+		margin-bottom: 22px;
+	}
+
+	h1 {
+		font-size: var(--fs-hero);
+		line-height: 1.09;
+		letter-spacing: -0.033em;
+		font-weight: 600;
+		max-width: 19ch;
+	}
+
+	.lede {
+		margin-top: 26px;
+		font-size: var(--fs-lede);
+		color: var(--muted);
+		max-width: 60ch;
+		line-height: 1.55;
+	}
+
+	.cta {
+		margin-top: 36px;
+		display: flex;
+		gap: 12px;
+		flex-wrap: wrap;
+		align-items: center;
+	}
+
+	.btn {
+		display: inline-block;
+		background: var(--ink);
+		color: var(--on-ink);
+		padding: 12px 22px;
+		border-radius: 7px;
+		font-size: var(--fs-action);
+		font-weight: 520;
+	}
+
+	.btn:hover {
+		background: var(--accent);
+		color: var(--on-ink);
+	}
+
+	.btn.ghost {
+		background: transparent;
+		color: var(--ink);
+		border: 1px solid var(--line);
+	}
+
+	.btn.ghost:hover {
+		border-color: var(--ink);
+		background: transparent;
+		color: var(--ink);
+	}
+
+	.links {
+		margin-top: 30px;
+		display: flex;
+		gap: 24px;
+		font-size: var(--fs-link);
+		color: var(--muted);
+		flex-wrap: wrap;
+	}
+
+	.links a {
+		border-bottom: 1px solid var(--line);
+		padding-bottom: 2px;
+	}
+
+	.links a:hover {
+		border-color: var(--accent);
+	}
+
+	@media (max-width: 880px) {
+		.hero {
+			padding-block: 54px 44px;
+		}
+	}
+</style>

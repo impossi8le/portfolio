@@ -10,23 +10,35 @@ import type { Lang } from './routes'
 export type { Lang }
 
 /**
- * Строки интерфейса. Ключ — точечный путь (`home.title`), значение — текст
+ * Строки интерфейса. Ключ — точечный путь (`hero.title`), значение — текст
  * ровно для одной локали. Обе локали заполняются одновременно.
  */
 export const UI = {
   ru: {
     'lang.name': 'RU',
     'lang.switch': 'Переключить на английский',
-    'home.title': 'Каркас готов — страницы собираются, токены на месте.',
-    'home.lede':
-      'Заглушка первого этапа. Реальные разделы появятся в следующих задачах плана; эта страница существует, чтобы сборка и деплой были проверены.',
+    'hero.eyebrow': 'AI-native разработчик',
+    'hero.title': 'Строю агентные системы — и рабочие места, в которых агенты работают.',
+    'hero.lede':
+      'Python, FastAPI, TypeScript, MCP. Довожу LLM до продакшена: от планировщика, который правится словами, до автономной сети каналов с монетизацией.',
+    'hero.cta.primary': 'Спросить про мои проекты',
+    'hero.cta.resume': 'Резюме PDF',
+    'hero.link.github': 'GitHub · 29 репозиториев',
+    'hero.link.telegram': 'Telegram',
+    'hero.link.email': 'Почта',
   },
   en: {
     'lang.name': 'EN',
     'lang.switch': 'Switch to Russian',
-    'home.title': 'The skeleton is in place — pages build, design tokens are live.',
-    'home.lede':
-      'A first-stage placeholder. Real sections arrive in the following plan tasks; this page exists so that the build and the deploy are verified.',
+    'hero.eyebrow': 'AI-native developer',
+    'hero.title': 'I build agentic systems — and the workspaces where agents do the work.',
+    'hero.lede':
+      'Python, FastAPI, TypeScript, MCP. I take LLMs to production: from a planner you edit in plain words to an autonomous network of channels with monetisation.',
+    'hero.cta.primary': 'Ask about my projects',
+    'hero.cta.resume': 'Resume PDF',
+    'hero.link.github': 'GitHub · 29 repositories',
+    'hero.link.telegram': 'Telegram',
+    'hero.link.email': 'Email',
   },
 } as const satisfies Record<Lang, Record<string, string>>
 

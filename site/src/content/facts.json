@@ -1,0 +1,14 @@
+{
+  "ru": [
+    { "value": "14", "label": "MCP-серверов\nв рабочей среде" },
+    { "value": "42", "label": "скилла\nсобственной разработки" },
+    { "value": "288", "label": "тестов\nв одном из проектов" },
+    { "value": "8", "label": "сервисов\nв проде одним Compose" }
+  ],
+  "en": [
+    { "value": "14", "label": "MCP servers\nin my working setup" },
+    { "value": "42", "label": "custom skills\nbuilt in-house" },
+    { "value": "288", "label": "tests\nin a single project" },
+    { "value": "8", "label": "services\nin production via one Compose" }
+  ]
+}
