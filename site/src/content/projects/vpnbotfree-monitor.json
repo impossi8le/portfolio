@@ -7,19 +7,33 @@
   "ru": {
     "name": "vpnbotfree-monitor",
     "problem": "Мониторинг доступности API VPN-бота: проверка эндпоинтов по расписанию и алерт админам, чтобы о падении узнавал администратор, а не пользователи.",
-    "stack": ["Python", "requests", "systemd timer", "Telegram Bot API"],
+    "stack": [
+      "Python",
+      "requests",
+      "systemd timer",
+      "Telegram Bot API"
+    ],
     "metrics": [
-      { "value": "5", "label": "минут между проверками" },
-      { "value": "1", "label": "канал алертов — Telegram" }
+      {
+        "value": "5",
+        "label": "минут между проверками"
+      }
     ]
   },
   "en": {
     "name": "vpnbotfree-monitor",
     "problem": "Uptime monitoring for a VPN bot's API: scheduled endpoint checks and alerts to the admins, so the operator learns about an outage before the users do.",
-    "stack": ["Python", "requests", "systemd timer", "Telegram Bot API"],
+    "stack": [
+      "Python",
+      "requests",
+      "systemd timer",
+      "Telegram Bot API"
+    ],
     "metrics": [
-      { "value": "5", "label": "minutes between checks" },
-      { "value": "1", "label": "alert channel — Telegram" }
+      {
+        "value": "5",
+        "label": "minutes between checks"
+      }
     ]
   }
 }

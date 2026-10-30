@@ -8,19 +8,31 @@
   "ru": {
     "name": "Hybrid Algo Trading",
     "problem": "Гибридная крипто-торговля: медленный LLM даёт качественный контекст рынка, а быстрый CatBoost на GPU успевает реагировать — «медленное мышление плюс быстрая реакция».",
-    "stack": ["Python", "LLM", "CatBoost (GPU)"],
+    "stack": [
+      "Python",
+      "LLM",
+      "CatBoost (GPU)"
+    ],
     "metrics": [
-      { "value": "2", "label": "контура: LLM-контекст + CatBoost" },
-      { "value": "GPU", "label": "инференс быстрой модели" }
+      {
+        "value": "2",
+        "label": "контура: LLM-контекст + CatBoost"
+      }
     ]
   },
   "en": {
     "name": "Hybrid Algo Trading",
     "problem": "Hybrid crypto trading: a slow LLM supplies rich market context while a fast GPU CatBoost model reacts in time — slow thinking plus fast reflexes.",
-    "stack": ["Python", "LLM", "CatBoost (GPU)"],
+    "stack": [
+      "Python",
+      "LLM",
+      "CatBoost (GPU)"
+    ],
     "metrics": [
-      { "value": "2", "label": "loops: LLM context + CatBoost" },
-      { "value": "GPU", "label": "inference for the fast model" }
+      {
+        "value": "2",
+        "label": "loops: LLM context + CatBoost"
+      }
     ]
   }
 }

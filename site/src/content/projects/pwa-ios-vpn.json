@@ -8,19 +8,45 @@
   "ru": {
     "name": "PWA iOS VPN",
     "problem": "Продуктовая спецификация обхода App Store: как продавать VPN, когда правило 5.4 и российские ограничения закрывают обычные пути распространения.",
-    "stack": ["Node 24", "React 19.2", "Vite 8.2", "vite-plugin-pwa", "PostgreSQL 18", "Prisma 7.8", "BullMQ", "Redis 8.10", "OpenTelemetry", "n8n 2.29"],
+    "stack": [
+      "Node 24",
+      "React 19.2",
+      "Vite 8.2",
+      "vite-plugin-pwa",
+      "PostgreSQL 18",
+      "Prisma 7.8",
+      "BullMQ",
+      "Redis 8.10",
+      "OpenTelemetry",
+      "n8n 2.29"
+    ],
     "metrics": [
-      { "value": "16.4+", "label": "iOS через Shortcuts Set VPN" },
-      { "value": "1", "label": "самодостаточный план для LLM-агента" }
+      {
+        "value": "16.4+",
+        "label": "iOS через Shortcuts Set VPN"
+      }
     ]
   },
   "en": {
     "name": "PWA iOS VPN",
     "problem": "A product spec for sidestepping the App Store: how to sell a VPN when rule 5.4 and Russian restrictions close off the usual distribution routes.",
-    "stack": ["Node 24", "React 19.2", "Vite 8.2", "vite-plugin-pwa", "PostgreSQL 18", "Prisma 7.8", "BullMQ", "Redis 8.10", "OpenTelemetry", "n8n 2.29"],
+    "stack": [
+      "Node 24",
+      "React 19.2",
+      "Vite 8.2",
+      "vite-plugin-pwa",
+      "PostgreSQL 18",
+      "Prisma 7.8",
+      "BullMQ",
+      "Redis 8.10",
+      "OpenTelemetry",
+      "n8n 2.29"
+    ],
     "metrics": [
-      { "value": "16.4+", "label": "iOS via Shortcuts Set VPN" },
-      { "value": "1", "label": "self-contained plan for an LLM agent" }
+      {
+        "value": "16.4+",
+        "label": "iOS via Shortcuts Set VPN"
+      }
     ]
   }
 }

@@ -8,19 +8,35 @@
   "ru": {
     "name": "project-docs",
     "problem": "Документация компании как код: техническая, вики и управленческая в одном сайте, с автогенерацией API из docstrings и MCP-сервером поверх документации.",
-    "stack": ["MkDocs Material", "mkdocstrings", "GitHub Actions", "GitHub Pages", "MCP"],
+    "stack": [
+      "MkDocs Material",
+      "mkdocstrings",
+      "GitHub Actions",
+      "GitHub Pages",
+      "MCP"
+    ],
     "metrics": [
-      { "value": "3", "label": "раздела: тех, вики, управление" },
-      { "value": "1", "label": "MCP-сервер поверх документации" }
+      {
+        "value": "3",
+        "label": "раздела: тех, вики, управление"
+      }
     ]
   },
   "en": {
     "name": "project-docs",
     "problem": "Company documentation as code: engineering, wiki and management on one site, with API reference generated from docstrings and an MCP server over the docs.",
-    "stack": ["MkDocs Material", "mkdocstrings", "GitHub Actions", "GitHub Pages", "MCP"],
+    "stack": [
+      "MkDocs Material",
+      "mkdocstrings",
+      "GitHub Actions",
+      "GitHub Pages",
+      "MCP"
+    ],
     "metrics": [
-      { "value": "3", "label": "sections: engineering, wiki, management" },
-      { "value": "1", "label": "MCP server over the documentation" }
+      {
+        "value": "3",
+        "label": "sections: engineering, wiki, management"
+      }
     ]
   }
 }

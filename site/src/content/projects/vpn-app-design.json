@@ -9,19 +9,35 @@
   "ru": {
     "name": "VPN App Design",
     "problem": "Инженерная спецификация VPN-клиента: зелёный статус выводится из фактического состояния туннеля, а не из системного флага — и на этом правиле документ поймал реальный дефект.",
-    "stack": ["Kotlin", "OpenVPN 3", "TunnelKit", "Gradle", "GitHub Actions"],
+    "stack": [
+      "Kotlin",
+      "OpenVPN 3",
+      "TunnelKit",
+      "Gradle",
+      "GitHub Actions"
+    ],
     "metrics": [
-      { "value": "1", "label": "дефект найден до релиза" },
-      { "value": "102", "label": "порог min-supported версии" }
+      {
+        "value": "102",
+        "label": "порог min-supported версии"
+      }
     ]
   },
   "en": {
     "name": "VPN App Design",
     "problem": "An engineering spec for a VPN client: the green status derives from the tunnel's real state, not from a system flag — and that rule caught a real defect before a user did.",
-    "stack": ["Kotlin", "OpenVPN 3", "TunnelKit", "Gradle", "GitHub Actions"],
+    "stack": [
+      "Kotlin",
+      "OpenVPN 3",
+      "TunnelKit",
+      "Gradle",
+      "GitHub Actions"
+    ],
     "metrics": [
-      { "value": "1", "label": "defect found before release" },
-      { "value": "102", "label": "min-supported version threshold" }
+      {
+        "value": "102",
+        "label": "min-supported version threshold"
+      }
     ]
   }
 }

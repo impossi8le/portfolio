@@ -57,9 +57,14 @@
       }
     ],
     "metrics": [
-      { "value": "1", "label": "дефект найден документом до релиза" },
-      { "value": "16", "label": "КБ — выравнивание LOAD-сегментов" },
-      { "value": "102", "label": "порог версии min-supported" }
+      {
+        "value": "16",
+        "label": "КБ — выравнивание LOAD-сегментов"
+      },
+      {
+        "value": "102",
+        "label": "порог версии min-supported"
+      }
     ],
     "conclusion": "Редкий навык здесь не в Kotlin, а в том, что спецификация нашла реальный дефект до пользователя. Документация как система с владельцами фактов — это уровень, с которым обычно встречаются у staff-инженеров."
   },
@@ -117,9 +122,14 @@
       }
     ],
     "metrics": [
-      { "value": "1", "label": "defect found by the document before release" },
-      { "value": "16", "label": "KB LOAD-segment alignment" },
-      { "value": "102", "label": "min-supported version threshold" }
+      {
+        "value": "16",
+        "label": "KB LOAD-segment alignment"
+      },
+      {
+        "value": "102",
+        "label": "min-supported version threshold"
+      }
     ],
     "conclusion": "The rare skill here is not Kotlin but that the spec caught a real defect before the user did. Documentation as a system with fact owners is a level usually seen from staff engineers."
   }

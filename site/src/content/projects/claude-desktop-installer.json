@@ -8,17 +8,21 @@
   "ru": {
     "name": "claude-desktop-installer",
     "problem": "Установщик Claude Desktop для Windows без WinGet: скачанный бинарник проверяется по подписи перед запуском, чтобы его нельзя было подменить.",
-    "stack": ["PowerShell", "Authenticode", "CMD"],
-    "metrics": [
-      { "value": "1", "label": "проверка подписи перед запуском" }
-    ]
+    "stack": [
+      "PowerShell",
+      "Authenticode",
+      "CMD"
+    ],
+    "metrics": []
   },
   "en": {
     "name": "claude-desktop-installer",
     "problem": "A Windows installer for Claude Desktop without WinGet: the downloaded binary is verified by its signature before it runs, so it cannot be swapped out.",
-    "stack": ["PowerShell", "Authenticode", "CMD"],
-    "metrics": [
-      { "value": "1", "label": "signature check before launch" }
-    ]
+    "stack": [
+      "PowerShell",
+      "Authenticode",
+      "CMD"
+    ],
+    "metrics": []
   }
 }

@@ -9,21 +9,53 @@
   "ru": {
     "name": "Messengers2amo",
     "problem": "Self-hosted шлюз мессенджеров для amoCRM: менеджеры работают в штатных чатах CRM, сообщения не теряются, история диалогов не разъезжается.",
-    "stack": ["Node.js 24", "TypeScript", "Fastify 5", "PostgreSQL 18", "Zod", "Pino", "React 18", "Vite", "Redux Toolkit", "Docker Compose"],
+    "stack": [
+      "Node.js 24",
+      "TypeScript",
+      "Fastify 5",
+      "PostgreSQL 18",
+      "Zod",
+      "Pino",
+      "React 18",
+      "Vite",
+      "Redux Toolkit",
+      "Docker Compose"
+    ],
     "metrics": [
-      { "value": "7", "label": "пакетов в монорепо" },
-      { "value": "3", "label": "режима отправки: off / pilot / all" },
-      { "value": "1", "label": "команда поднимает демо-стенд" }
+      {
+        "value": "7",
+        "label": "пакетов в монорепо"
+      },
+      {
+        "value": "3",
+        "label": "режима отправки: off / pilot / all"
+      }
     ]
   },
   "en": {
     "name": "Messengers2amo",
     "problem": "A self-hosted messenger gateway for amoCRM: agents work inside the CRM's own chat, messages are never lost and conversation history stays consistent.",
-    "stack": ["Node.js 24", "TypeScript", "Fastify 5", "PostgreSQL 18", "Zod", "Pino", "React 18", "Vite", "Redux Toolkit", "Docker Compose"],
+    "stack": [
+      "Node.js 24",
+      "TypeScript",
+      "Fastify 5",
+      "PostgreSQL 18",
+      "Zod",
+      "Pino",
+      "React 18",
+      "Vite",
+      "Redux Toolkit",
+      "Docker Compose"
+    ],
     "metrics": [
-      { "value": "7", "label": "packages in the monorepo" },
-      { "value": "3", "label": "send modes: off / pilot / all" },
-      { "value": "1", "label": "command brings up the demo stand" }
+      {
+        "value": "7",
+        "label": "packages in the monorepo"
+      },
+      {
+        "value": "3",
+        "label": "send modes: off / pilot / all"
+      }
     ]
   }
 }

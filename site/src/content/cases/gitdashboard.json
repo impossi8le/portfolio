@@ -46,8 +46,10 @@
       }
     ],
     "metrics": [
-      { "value": "1", "label": "векторная база контекста задач" },
-      { "value": "3", "label": "составляющие: память, декомпозиция, жизненный цикл" }
+      {
+        "value": "3",
+        "label": "составляющие: память, декомпозиция, жизненный цикл"
+      }
     ],
     "conclusion": "Идея здесь одна: ассистент полезен ровно настолько, насколько полон контекст задачи. Векторная база — способ этот контекст не потерять. Код репозитория закрыт, поэтому кейс описывает архитектуру, а не выдержки из файлов."
   },
@@ -94,8 +96,10 @@
       }
     ],
     "metrics": [
-      { "value": "1", "label": "vector store for task context" },
-      { "value": "3", "label": "components: memory, decomposition, lifecycle" }
+      {
+        "value": "3",
+        "label": "components: memory, decomposition, lifecycle"
+      }
     ],
     "conclusion": "There is one idea here: the assistant is only as useful as the task context is complete. A vector store is how that context is not lost. The repository code is closed, so the case describes the architecture rather than snippets of files."
   }

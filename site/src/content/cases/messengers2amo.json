@@ -57,10 +57,18 @@
       }
     ],
     "metrics": [
-      { "value": "7", "label": "пакетов в монорепо" },
-      { "value": "3", "label": "режима отправки" },
-      { "value": "1", "label": "команда поднимает демо-стенд" },
-      { "value": "13", "label": "слайдов в презентации проекта" }
+      {
+        "value": "7",
+        "label": "пакетов в монорепо"
+      },
+      {
+        "value": "3",
+        "label": "режима отправки"
+      },
+      {
+        "value": "13",
+        "label": "слайдов в презентации проекта"
+      }
     ],
     "conclusion": "Продакшн-инженерия здесь видна не в списке технологий, а в мелочах: идемпотентность, постепенное включение, честная обработка неопределённости и умение показать проект человеку, который его не писал."
   },
@@ -118,10 +126,18 @@
       }
     ],
     "metrics": [
-      { "value": "7", "label": "packages in the monorepo" },
-      { "value": "3", "label": "send modes" },
-      { "value": "1", "label": "command brings up the demo stand" },
-      { "value": "13", "label": "slides in the project deck" }
+      {
+        "value": "7",
+        "label": "packages in the monorepo"
+      },
+      {
+        "value": "3",
+        "label": "send modes"
+      },
+      {
+        "value": "13",
+        "label": "slides in the project deck"
+      }
     ],
     "conclusion": "Production engineering shows here not in the technology list but in the details: idempotency, staged rollout, honest handling of uncertainty, and being able to show the project to someone who did not write it."
   }

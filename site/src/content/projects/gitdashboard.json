@@ -8,19 +8,31 @@
   "ru": {
     "name": "GitDashBoard",
     "problem": "AI-управление задачами: задача в трекере не теряет контекст — почему так решили, что уже пробовали, какие файлы затронуты — благодаря векторной базе контекста.",
-    "stack": ["Python", "LLM", "Векторная база"],
+    "stack": [
+      "Python",
+      "LLM",
+      "Векторная база"
+    ],
     "metrics": [
-      { "value": "вектор", "label": "база контекста задач" },
-      { "value": "AI", "label": "декомпозиция задач" }
+      {
+        "value": "3",
+        "label": "составляющие: память, декомпозиция, жизненный цикл"
+      }
     ]
   },
   "en": {
     "name": "GitDashBoard",
     "problem": "AI-driven task management: a tracker task no longer loses its context — why a decision was made, what was already tried, which files are affected — thanks to a vector context store.",
-    "stack": ["Python", "LLM", "Vector store"],
+    "stack": [
+      "Python",
+      "LLM",
+      "Vector store"
+    ],
     "metrics": [
-      { "value": "vector", "label": "task context store" },
-      { "value": "AI", "label": "task decomposition" }
+      {
+        "value": "3",
+        "label": "components: memory, decomposition, lifecycle"
+      }
     ]
   }
 }

@@ -46,8 +46,10 @@
       }
     ],
     "metrics": [
-      { "value": "2", "label": "контура: медленный LLM + быстрый CatBoost" },
-      { "value": "1", "label": "идея: медленное мышление + быстрая реакция" }
+      {
+        "value": "2",
+        "label": "контура: медленный LLM + быстрый CatBoost"
+      }
     ],
     "conclusion": "Самая интересная архитектурная идея портфеля: разделить мышление и реакцию по скоростям, а не пытаться ускорить одну модель или упростить контекст. Код закрыт, поэтому кейс остаётся описанием архитектуры."
   },
@@ -94,8 +96,10 @@
       }
     ],
     "metrics": [
-      { "value": "2", "label": "loops: slow LLM + fast CatBoost" },
-      { "value": "1", "label": "idea: slow thinking + fast reflexes" }
+      {
+        "value": "2",
+        "label": "loops: slow LLM + fast CatBoost"
+      }
     ],
     "conclusion": "The most interesting architecture idea in the portfolio: split thinking and reaction by speed instead of trying to speed up one model or simplify the context. The code is closed, so the case stays a description of the architecture."
   }
