@@ -24,6 +24,13 @@
  *  5. отказ приходит и на сам вопрос (429/503) — форма убирается обратно,
  *     возвращается замена.
  *
+ * У обоих пользовательских переходов есть цена, которую легко не заметить.
+ * Оба прячут узел, на котором стоит фокус, поэтому переносят его явно (в замену
+ * при отказе, в поле вопроса при оживлении). Каждый запрос ограничен по времени,
+ * чтобы ожидание было конечным. Пока запрос в полёте, кнопка отправки закрыта.
+ * Живые регионы показываются перед записью в них — текст в `display:none` может
+ * не объявиться.
+ *
  * Ответ на успех кладётся в `[data-agent-answer]`; отказ — приглашение к
  * `[data-agent-fallback]`. Ни одна строка разметки не написана литералом: всё
  * через `t(lang, …)`, обе локали обязаны нести каждый ключ.
@@ -39,7 +46,13 @@ interface Props {
 const { lang } = Astro.props
 ---
 
-<div class="ask" data-agent-root data-agent-lang={lang}>
+<div
+	class="ask"
+	data-agent-root
+	data-agent-lang={lang}
+	data-agent-thinking={t(lang, 'agent.thinking')}
+>
+
 	<form class="form" data-agent-form hidden>
 		<label class="sr-only" for="agent-question">{t(lang, 'agent.label')}</label>
 		<input
@@ -53,7 +66,7 @@ const { lang } = Astro.props
 		<button class="btn" type="submit">{t(lang, 'agent.submit')}</button>
 	</form>
 
-	<p class="status" data-agent-status hidden aria-live="polite">{t(lang, 'agent.thinking')}</p>
+	<p class="status" data-agent-status hidden aria-live="polite"></p>
 
 	<p class="answer" data-agent-answer hidden aria-live="polite"></p>
 
@@ -68,6 +81,14 @@ const { lang } = Astro.props
    * Два состояния живут в одном проходе: показываем форму или замену. Функции
    * `reveal`/`degrade` держат это переключение в одном месте, чтобы состояние
    * нельзя было расставить по-разному в разных ветках.
+   *
+   * Фокус — часть того же состояния, а не побочный эффект. Оба перехода прячут
+   * узел, на котором стоит фокус: `degrade` убирает форму (фокус на кнопке
+   * отправки), `reveal` — замену (фокус на её ссылке). Без явного переноса фокус
+   * падает на `body`: посетитель теряет место на странице, а вернувшаяся замена
+   * не объявляется. Поэтому каждый переход сначала запоминает, был ли фокус
+   * внутри исчезающего узла, и только тогда переносит его — в замену при отказе
+   * и в поле вопроса при оживлении.
    */
   function initAskAgent(root: HTMLElement): void {
     const form = root.querySelector<HTMLFormElement>('[data-agent-form]')
@@ -75,24 +96,64 @@ const { lang } = Astro.props
     const status = root.querySelector<HTMLElement>('[data-agent-status]')
     const answer = root.querySelector<HTMLElement>('[data-agent-answer]')
     const input = root.querySelector<HTMLInputElement>('input[name="question"]')
+    const submit = root.querySelector<HTMLButtonElement>('[data-agent-form] button[type="submit"]')
+    const fallbackLink = root.querySelector<HTMLElement>('.fallback-link')
     if (form === null || fallback === null || input === null) return
 
     const lang = root.dataset.agentLang === 'en' ? 'en' : 'ru'
+    // Строка ожидания приходит атрибутом, а не текстом в разметке: в `display:none`
+    // её положить нельзя (см. `say`), а показанной до запроса ей быть нечего.
+    const thinking = root.dataset.agentThinking ?? ''
+
+    /*
+     * Запрос без границы — ожидание без границы: эндпоинт, принявший соединение
+     * и не отвечающий, оставил бы посетителя ждать вечно. Тайм-аут делает
+     * ожидание конечным. Безопасное состояние (замена) уже готово, поэтому
+     * прерывание не теряет ничего — оно просто приводит в него.
+     */
+    const REQUEST_TIMEOUT_MS = 8000
 
     const toggle = (element: HTMLElement | null, visible: boolean): void => {
       if (element !== null) element.hidden = !visible
     }
 
+    /*
+     * Живой регион, скрытый `display:none`, может быть не объявлен: текст,
+     * записанный в невидимый узел, для скринридера не меняется. Поэтому регион
+     * сначала показывается, и только потом в него пишется текст. Пустой текст —
+     * не сообщение: регион снова прячется, и объявлять нечего.
+     */
+    const say = (element: HTMLElement | null, text: string): void => {
+      if (element === null) return
+      element.hidden = text.length === 0
+      element.textContent = text
+    }
+
+    /*
+     * Фокус считается «нашим», если он внутри корня агента либо уже потерян на
+     * `body`: отключение кнопки отправки сбрасывает фокус именно туда (отключённый
+     * элемент держать фокус не может), и по одному `activeElement` это состояние
+     * неотличимо от «посетитель ушёл со страницы». Без этой поправки перенос
+     * фокуса при отказе не срабатывал бы ровно в том случае, ради которого он
+     * написан, — после отправки формы.
+     */
+    const ownsFocus = (): boolean =>
+      root.contains(document.activeElement) || document.activeElement === document.body
+
     const degrade = (): void => {
+      const hadFocus = ownsFocus()
       toggle(form, false)
-      toggle(status, false)
-      toggle(answer, false)
       toggle(fallback, true)
+      say(status, '')
+      say(answer, '')
+      if (hadFocus) fallbackLink?.focus()
     }
 
     const reveal = (): void => {
+      const hadFocus = fallback.contains(document.activeElement)
       toggle(fallback, false)
       toggle(form, true)
+      if (hadFocus) input.focus()
     }
 
     /*
@@ -103,31 +164,40 @@ const { lang } = Astro.props
      */
     const isAlive = (status: number): boolean => status === 200 || status === 400
 
-    void fetch('/api/ask', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ question: '', lang }),
-    })
+    /* Запрос с тем же пределом ожидания, что и у пробы. */
+    const ask = (question: string): Promise<Response> =>
+      fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ question, lang }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      })
+
+    void ask('')
       .then((response) => {
         if (isAlive(response.status)) reveal()
       })
       .catch(() => {
-        /* сеть недоступна — остаёмся в деградации, это и есть её случай */
+        /* сеть недоступна или ответ не пришёл вовремя — остаёмся в деградации */
       })
+
+    // Пока запрос в полёте, форма закрыта для второго: двойной клик не должен
+    // стоить двух обращений к модели и двух расходов бюджета.
+    let pending = false
 
     form.addEventListener('submit', (event) => {
       event.preventDefault()
+      if (pending) return
       const question = input.value.trim()
       if (question.length === 0) return
 
-      toggle(answer, false)
-      toggle(status, true)
+      pending = true
+      if (submit !== null) submit.disabled = true
 
-      void fetch('/api/ask', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ question, lang }),
-      })
+      say(answer, '')
+      say(status, thinking)
+
+      void ask(question)
         .then(async (response) => {
           if (!response.ok) {
             degrade()
@@ -140,13 +210,14 @@ const { lang } = Astro.props
             degrade()
             return
           }
-          if (answer !== null) {
-            answer.textContent = text
-          }
-          toggle(status, false)
-          toggle(answer, true)
+          say(status, '')
+          say(answer, text)
         })
         .catch(() => degrade())
+        .finally(() => {
+          pending = false
+          if (submit !== null) submit.disabled = false
+        })
     })
   }
 
@@ -221,6 +292,20 @@ const { lang } = Astro.props
 	.btn:hover {
 		background: var(--accent);
 		border-color: var(--accent);
+	}
+
+	/*
+	 * Кнопка закрыта на время запроса: вид обязан это показывать, иначе «ничего
+	 * не происходит» читается как поломка. Никакого нового цвета не заводим —
+	 * только курсор и снятый подсвет наведения.
+	 */
+	.btn:disabled {
+		cursor: default;
+	}
+
+	.btn:disabled:hover {
+		background: var(--ink);
+		border-color: var(--ink);
 	}
 
 	.status,
