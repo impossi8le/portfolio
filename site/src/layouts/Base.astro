@@ -51,7 +51,9 @@ const hreflangLangs = [SITE_LANG_DEFAULT, otherLang(SITE_LANG_DEFAULT)] as const
 			<p class="brand">{SITE_NAME}</p>
 			<LangSwitch lang={lang} />
 		</header>
-		<slot />
+		<main>
+			<slot />
+		</main>
 	</body>
 </html>
 
