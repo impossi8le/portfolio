@@ -42,6 +42,7 @@ export const UI = {
     'agent.thinking': 'Смотрю по проектам…',
     'agent.offline': 'Агент сейчас недоступен.',
     'agent.fallback': 'К списку проектов',
+    'agent.sources': 'Источники',
     'pipeline.num': '01 — Как я строю',
     'pipeline.title': 'Мой конвейер разработки — не «спросил у ChatGPT».',
     'pipeline.sub':
@@ -139,6 +140,7 @@ export const UI = {
     'agent.thinking': 'Searching my projects…',
     'agent.offline': 'The agent is unavailable right now.',
     'agent.fallback': 'See the project list',
+    'agent.sources': 'Sources',
     'pipeline.num': '01 — How I build',
     'pipeline.title': 'My development pipeline is not "I asked ChatGPT".',
     'pipeline.sub':

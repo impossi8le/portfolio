@@ -20,6 +20,7 @@
  * получить отказ на вопрос.
  */
 import { test, expect } from '@playwright/test'
+import { PROBE_QUESTION } from '../../src/agent/constants'
 
 test('форма агента работает при живом API', async ({ page }) => {
   await page.route('**/api/ask', (route) =>
@@ -33,6 +34,41 @@ test('форма агента работает при живом API', async ({ 
   await page.getByPlaceholder(/спросите/i).fill('расскажи про очереди')
   await page.getByRole('button', { name: /спросить/i }).click()
   await expect(page.locator('[data-agent-answer]')).toContainText('outbox')
+})
+
+test('поле вопроса ограничено тем же пределом, что и эндпоинт', async ({ page }) => {
+  await page.route('**/api/ask', (route) => route.fulfill({ status: 200, body: '{}' }))
+  await page.goto('/')
+  await expect(page.getByPlaceholder(/спросите/i)).toHaveAttribute('maxlength', '500')
+})
+
+test('источники ответа рендерятся ссылками на кейсы', async ({ page }) => {
+  await page.route('**/api/ask', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ answer: 'Да, есть кейс про outbox.', sources: ['messengers2amo'] }),
+    }),
+  )
+  await page.goto('/')
+  const sources = page.locator('[data-agent-sources]')
+  await expect(sources).toBeHidden()
+  await page.getByPlaceholder(/спросите/i).fill('расскажи про очереди')
+  await page.getByRole('button', { name: /спросить/i }).click()
+  await expect(sources.getByRole('link', { name: 'messengers2amo' })).toHaveAttribute('href', '/case/messengers2amo')
+})
+
+test('при 429 текст отказа виден, а не теряется вместе с формой', async ({ page }) => {
+  await routeAgent(page, {
+    status: 429,
+    contentType: 'application/json',
+    body: JSON.stringify({ error: 'Лимит запросов исчерпан. Попробуйте позже или напишите напрямую.' }),
+  })
+  await page.goto('/')
+  await page.getByPlaceholder(/спросите/i).fill('вопрос')
+  await page.getByRole('button', { name: /спросить/i }).click()
+  await expect(page.locator('[data-agent-fallback]')).toBeVisible()
+  await expect(page.locator('[data-agent-status]')).toContainText('Лимит запросов исчерпан')
 })
 
 test('при недоступном API форма скрывается, а список проектов остаётся', async ({ page }) => {
@@ -56,8 +92,10 @@ async function routeAgent(
   { probeDelay = 0, onAsk }: Runner = {},
 ): Promise<void> {
   await page.route('**/api/ask', async (route) => {
+    // Проба — не пустой вопрос: она идёт до лимитера и до предохранителя (см.
+    // `PROBE_QUESTION`), поэтому мок отличает её по конкретной строке.
     const { question } = route.request().postDataJSON() as { question: string }
-    if (question === '') {
+    if (question === PROBE_QUESTION) {
       if (probeDelay > 0) await new Promise((r) => setTimeout(r, probeDelay))
       return route.fulfill({ status: 200, body: '{}' })
     }

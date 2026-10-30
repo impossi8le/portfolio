@@ -16,13 +16,14 @@
  *
  * Порядок состояний:
  *  1. разметка: форма `hidden`, замена видна;
- *  2. скрипт на монтировании дёргает эндпоинт дешёвым пробником (пустой вопрос
- *     обработчик отсекает на разборе тела, до лимита и до модели — проба не
- *     стоит ничего и не тратит бюджет);
+ *  2. скрипт на монтировании дёргает эндпоинт пробником, который предохранитель
+ *     отвергает без вызова модели, но только после записи в KV: проба стоит
+ *     ноль токенов и при этом проверяет лимитер, а не только существование
+ *     функции (см. `PROBE_QUESTION`);
  *  3. эндпоинт ответил — форма показывается, замена убирается;
  *  4. эндпоинт отказал (нет ответа, 404/405, 429, 5xx) — остаётся замена;
  *  5. отказ приходит и на сам вопрос (429/503) — форма убирается обратно,
- *     возвращается замена.
+ *     возвращается замена, а текст отказа с сервера остаётся видимым.
  *
  * У обоих пользовательских переходов есть цена, которую легко не заметить.
  * Оба прячут узел, на котором стоит фокус, поэтому переносят его явно (в замену
@@ -36,7 +37,9 @@
  * через `t(lang, …)`, обе локали обязаны нести каждый ключ.
  */
 import type { Lang } from '../i18n/routes'
+import { localizePath } from '../i18n/routes'
 import { t } from '../i18n/ui'
+import { MAX_QUESTION_LENGTH, PROBE_QUESTION } from '../agent/constants'
 
 interface Props {
   /** Локаль страницы: выбирает строки формы и подписи заместителя. */
@@ -44,6 +47,9 @@ interface Props {
 }
 
 const { lang } = Astro.props
+// Префикс кейсов выводится из локали, а не пишется литералом: ссылки в
+// `sources` строятся в браузере, но правило локализации одно на весь сайт.
+const caseBase = localizePath('case', lang)
 ---
 
 <div
@@ -51,6 +57,9 @@ const { lang } = Astro.props
 	data-agent-root
 	data-agent-lang={lang}
 	data-agent-thinking={t(lang, 'agent.thinking')}
+	data-agent-offline={t(lang, 'agent.offline')}
+	data-agent-case-base={caseBase}
+	data-agent-probe={PROBE_QUESTION}
 >
 
 	<form class="form" data-agent-form hidden>
@@ -61,6 +70,7 @@ const { lang } = Astro.props
 			name="question"
 			type="text"
 			autocomplete="off"
+			maxlength={MAX_QUESTION_LENGTH}
 			placeholder={t(lang, 'agent.placeholder')}
 		/>
 		<button class="btn" type="submit">{t(lang, 'agent.submit')}</button>
@@ -69,6 +79,8 @@ const { lang } = Astro.props
 	<p class="status" data-agent-status hidden aria-live="polite"></p>
 
 	<p class="answer" data-agent-answer hidden aria-live="polite"></p>
+
+	<ul class="sources" data-agent-sources hidden aria-label={t(lang, 'agent.sources')}></ul>
 
 	<div class="fallback" data-agent-fallback>
 		<a class="btn fallback-link" href="#projects">{t(lang, 'agent.fallback')}</a>
@@ -98,12 +110,21 @@ const { lang } = Astro.props
     const input = root.querySelector<HTMLInputElement>('input[name="question"]')
     const submit = root.querySelector<HTMLButtonElement>('[data-agent-form] button[type="submit"]')
     const fallbackLink = root.querySelector<HTMLElement>('.fallback-link')
+    const sources = root.querySelector<HTMLElement>('[data-agent-sources]')
     if (form === null || fallback === null || input === null) return
 
     const lang = root.dataset.agentLang === 'en' ? 'en' : 'ru'
     // Строка ожидания приходит атрибутом, а не текстом в разметке: в `display:none`
     // её положить нельзя (см. `say`), а показанной до запроса ей быть нечего.
     const thinking = root.dataset.agentThinking ?? ''
+    // Текст «агент недоступен» для случая, когда ответа нет вовсе (сеть,
+    // тайм-аут, нечитаемое тело): сервер прислать его не может.
+    const offline = root.dataset.agentOffline ?? ''
+    // Префикс ссылок на кейсы приходит из разметки (он локализован на сборке).
+    const caseBase = root.dataset.agentCaseBase ?? '/case'
+    // Вопрос-проба приходит из разметки (см. `PROBE_QUESTION`), чтобы тест и
+    // компонент пользовались одной строкой и мок в e2e отличал пробу от вопроса.
+    const probeQuestion = root.dataset.agentProbe ?? ''
 
     /*
      * Запрос без границы — ожидание без границы: эндпоинт, принявший соединение
@@ -140,13 +161,55 @@ const { lang } = Astro.props
     const ownsFocus = (): boolean =>
       root.contains(document.activeElement) || document.activeElement === document.body
 
-    const degrade = (): void => {
+    /*
+     * Отказ не должен быть беззвучным: посетитель, получивший 429 или 503,
+     * обязан увидеть причину, а не только исчезнувшую форму. Текст ошибки
+     * приходит с сервера (`{ error }`), а когда ответа нет вовсе — берётся
+     * локализованная строка `agent.offline`. Статус живёт вне формы, поэтому
+     * остаётся видимым и после перехода в замену.
+     */
+    const degrade = (message: string = ''): void => {
       const hadFocus = ownsFocus()
       toggle(form, false)
       toggle(fallback, true)
-      say(status, '')
       say(answer, '')
+      say(sources, '')
+      renderSources([])
+      say(status, message)
       if (hadFocus) fallbackLink?.focus()
+    }
+
+    /*
+     * Источники — проекты, на которые опирался ответ. Поле `sources` сервер
+     * отдаёт всегда, но раньше клиент его выбрасывал: ответ приходил без
+     * ссылок, хотя данные на него указывали. Рендерим списком ссылок только
+     * при непустом массиве; пустой — скрываем.
+     */
+    const renderSources = (slugs: unknown): void => {
+      if (sources === null) return
+      const list = Array.isArray(slugs) ? slugs.filter((s): s is string => typeof s === 'string' && s.length > 0) : []
+      sources.replaceChildren(
+        ...list.map((slug) => {
+          const item = document.createElement('li')
+          const link = document.createElement('a')
+          link.href = `${caseBase}/${slug}`
+          link.textContent = slug
+          item.append(link)
+          return item
+        }),
+      )
+      sources.hidden = list.length === 0
+    }
+
+    /* Текст ошибки из JSON-тела ответа; иначе — общая строка локали. */
+    const errorFrom = async (response: Response): Promise<string> => {
+      try {
+        const data = (await response.json()) as { error?: unknown }
+        if (typeof data.error === 'string' && data.error.trim().length > 0) return data.error.trim()
+      } catch {
+        /* не JSON — значит, текста ошибки нет */
+      }
+      return offline
     }
 
     const reveal = (): void => {
@@ -157,10 +220,16 @@ const { lang } = Astro.props
     }
 
     /*
-     * Эндпоинт жив, если он вообще ответил. Проба шлёт пустой вопрос: настоящий
-     * обработчик отсекает его на разборе тела (400) до лимита и до модели, то
-     * есть бесплатно. 404/405 — статика без функции (локальный preview) либо
-     * чужой метод; 429 — бюджет исчерпан; 5xx — авария. Всё это ветки отказа.
+     * Эндпоинт жив, если он ответил 200 или 400.
+     *
+     * Проба шлёт вопрос, который предохранитель от подмены инструкций отвергает:
+     * обработчик успевает разобрать тело, проверить и ЗАПИСАТЬ рейт-лимит в KV
+     * и только потом отказывает без вызова модели. То есть проба доказывает три
+     * вещи, которые сломались в проде, — функцию, биндинг KV и предохранитель, —
+     * и не стоит ни одного токена. 400 остаётся «жив» на случай, если сервер
+     * отклонит тело пробы на разборе: это всё равно ответ функции, а не 404 от
+     * статики. 429 — бюджет исчерпан; 5xx — авария; 404/405 — статика без
+     * функции (локальный preview) либо чужой метод. Всё это ветки отказа.
      */
     const isAlive = (status: number): boolean => status === 200 || status === 400
 
@@ -173,7 +242,7 @@ const { lang } = Astro.props
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       })
 
-    void ask('')
+    void ask(probeQuestion)
       .then((response) => {
         if (isAlive(response.status)) reveal()
       })
@@ -195,25 +264,28 @@ const { lang } = Astro.props
       if (submit !== null) submit.disabled = true
 
       say(answer, '')
+      say(sources, '')
+      renderSources([])
       say(status, thinking)
 
       void ask(question)
         .then(async (response) => {
           if (!response.ok) {
-            degrade()
+            degrade(await errorFrom(response))
             return
           }
-          const data = (await response.json()) as { answer?: unknown }
+          const data = (await response.json()) as { answer?: unknown; sources?: unknown }
           const text = typeof data.answer === 'string' ? data.answer.trim() : ''
           // Пустой ответ — тот же отказ: показывать пустоту нельзя.
           if (text.length === 0) {
-            degrade()
+            degrade(offline)
             return
           }
           say(status, '')
           say(answer, text)
+          renderSources(data.sources)
         })
-        .catch(() => degrade())
+        .catch(() => degrade(offline))
         .finally(() => {
           pending = false
           if (submit !== null) submit.disabled = false
@@ -340,6 +412,37 @@ const { lang } = Astro.props
 
 	.answer {
 		color: var(--ink);
+	}
+
+	/*
+	 * Источники ответа. Маркеры списка убраны: это ссылки-подпись под ответом,
+	 * а не перечисление. Размер — тот же `--fs-note`, что у ответа; цвет —
+	 * `--accent`, потому что это ссылки. Собственный `[hidden]` нужен, чтобы
+	 * пустой список не занимал строку.
+	 */
+	.sources {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 14px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--fs-note);
+	}
+
+	.sources[hidden] {
+		display: none;
+	}
+
+	.sources a {
+		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+
+	.sources a:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 
 	/*
