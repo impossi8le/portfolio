@@ -1,16 +1,14 @@
-# Сборка и публикация сайта на Cloudflare Pages.
+# Публикация сайта-визитки на Cloudflare Pages.
 #
-# Файл лежит в корне репозитория (`D:/hh/portfolio/.github/workflows/`) —
-# только это расположение GitHub Actions и выполняет. Проект Astro живёт на
-# уровень ниже, в `site/`, поэтому каждый шаг сборки указывает
-# `working-directory: site`.
+# Сайт — статический: `site/index.html` (HTML + CSS + JS + шрифты в одном файле).
+# Сборки нет, поэтому workflow только выкладывает папку `site/` в проект
+# `impossi8le-portfolio` (он же `https://impossi8le-portfolio.pages.dev`).
 #
-# Запуск остаётся за заказчиком: публикация требует учётной записи Cloudflare и
-# секретов репозитория CLOUDFLARE_API_TOKEN и CLOUDFLARE_ACCOUNT_ID.
-# SITE_URL намеренно не передаётся: `vars.SITE_URL` в репозитории не заведена,
-# и пустое значение молча уводило сборку на фолбэк, который когда-то указывал на
-# несуществующий хост. Источник истины — `site/src/config/site.ts`, а тест
-# `site-config.test.ts` связывает его хост с именем проекта в `wrangler.jsonc`.
+# Прежний Astro-проект сохранён в `site-astro/` — он больше не публикуется.
+#
+# Запуск требует секретов репозитория CLOUDFLARE_API_TOKEN и
+# CLOUDFLARE_ACCOUNT_ID. Вручную: `npx wrangler pages deploy site
+# --project-name=impossi8le-portfolio`.
 
 name: Deploy to Cloudflare Pages
 
@@ -33,36 +31,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: site/package-lock.json
-
-      - name: Install dependencies
-        working-directory: site
-        run: npm ci
-
-      - name: Type check
-        working-directory: site
-        run: npm run check
-
-      - name: Run unit tests
-        working-directory: site
-        run: npm test
-
-      # `npm run build` первым делом запускает scripts/check-contacts.mjs:
-      # пока в `site/src/config/site.ts` стоит `CHANGE_ME`/`example.com` или
-      # нет `public/resume.pdf`, сборка падает. Тот же шаг выполняет человек
-      # перед ручным `wrangler pages deploy dist`, поэтому пути деплоя равны.
-      - name: Build
-        working-directory: site
-        run: npm run build
-
       - name: Publish to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: site
-          command: pages deploy dist --project-name=impossi8le-portfolio
+          command: pages deploy site --project-name=impossi8le-portfolio
