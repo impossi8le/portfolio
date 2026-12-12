@@ -75,11 +75,19 @@ const CFG = {
 
 Сайт статический, подходит любой хостинг:
 
-* **Cloudflare Pages** — `.github/workflows/deploy.yml` выкладывает `site/` в проект
-  `impossi8le-portfolio` при пуше в `main` (нужны секреты `CLOUDFLARE_API_TOKEN` и
-  `CLOUDFLARE_ACCOUNT_ID`);
-* **Vercel** — `npx vercel --prod` (Framework: Other, build command пустой);
-* **GitHub Pages** — `index.html` в корень ветки `gh-pages`.
+**Два рабочих адреса, оба живые:**
+
+| Хостинг | Адрес | Как обновляется |
+|---|---|---|
+| GitHub Pages | https://impossi8le.github.io/portfolio/ | автоматически: `.github/workflows/pages.yml` деплоит `site/` при пуше в `main` |
+| Cloudflare Pages | https://impossi8ble-portfolio.pages.dev/ | вручную: `npx wrangler pages deploy site --project-name=impossi8ble-portfolio` |
+
+Локально OAuth для wrangler уже настроен (`npx wrangler whoami` покажет аккаунт), поэтому деплой на
+Cloudflare — одна команда. Workflow `.github/workflows/deploy.yml` для Cloudflare не запускается,
+пока в репозитории нет секрета `CLOUDFLARE_API_TOKEN` — так и задумано, чтобы CI не краснел.
+
+Ссылки внутри страниц относительные (`resume.pdf`, `en/`, `../`), поэтому сайт одинаково работает
+и из корня домена, и из подпапки `/portfolio/`.
 
 ## Прежняя версия на Astro
 
