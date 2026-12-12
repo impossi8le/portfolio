@@ -27,6 +27,8 @@ concurrency:
 
 jobs:
   deploy:
+    # Пока секрет не добавлен, workflow не запускается и не краснеет на каждом пуше.
+    if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
